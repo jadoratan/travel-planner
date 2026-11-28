@@ -1,19 +1,14 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { Pool } from 'pg';
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
 import { GoogleGenAI } from '@google/genai';
+import { pool } from './db.js';
+import { requireAuth, requireTripOwner } from './auth.js';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const app = express();
-
-const pool = new Pool({
-    host:'localhost',
-    port:5432,
-    user:'myuser',
-    password:'mypassword',
-    database:'mydatabase'
-});
 
 app.use(cors());
 
@@ -42,7 +37,7 @@ app.post('/login', async function(req, res) {
     //look for a user with matching username and password
     try {
         const result = await pool.query(
-            'SELECT id FROM users WHERE username = $1',
+            'SELECT id, password FROM users WHERE username = $1',
             [username]
         );
         const user = result.rows[0];
@@ -64,6 +59,8 @@ app.post('/login', async function(req, res) {
         res.status(500).json({ error: 'Something went wrong' });
     }
 });
+
+app.use(requireAuth); // every route after this point (after /login and /signup) requires a token
 
 // set GEMINI_STUB=true in server/.env to return a fake reply without calling Gemini (no API key needed)
 const USE_GEMINI_STUB = process.env.GEMINI_STUB === 'true';
@@ -97,7 +94,8 @@ Suggest specific activity ideas. User: ${message}`,
 
 // creates a new trip
 app.post('/trips', async function(req, res) {
-    const { user_id, name, destination, start_date, end_date } = req.body;
+    const user_id = req.userId;
+    const { name, destination, start_date, end_date } = req.body;
     try {
         const result = await pool.query(
             'INSERT INTO trips (user_id, name, destination, start_date, end_date) VALUES ($1, $2, $3, $4, $5) RETURNING *',
@@ -112,7 +110,7 @@ app.post('/trips', async function(req, res) {
 
 // gets all the logged-in user's trips
 app.get('/trips', async function(req, res) {
-    const { user_id } = req.query;
+    const user_id = req.userId;
     try {
         const result = await pool.query(
             'SELECT * FROM trips WHERE user_id = $1 ORDER BY start_date NULLS LAST, id',
@@ -133,7 +131,7 @@ const ENTRY_COLUMNS = {
 };
 
 for (const [table, cols] of Object.entries(ENTRY_COLUMNS)) {
-  app.post(`/trips/:tripId/${table}`, async (req, res) => {
+  app.post(`/trips/:tripId/${table}`, requireTripOwner, async (req, res) => {
     // empty form fields arrive as "", which DATE/TIME/NUMERIC columns reject
     const values = cols.map(c => (req.body[c] === '' || req.body[c] === undefined) ? null : req.body[c]);
     const placeholders = cols.map((_, i) => `$${i + 2}`).join(', ');
@@ -150,7 +148,7 @@ for (const [table, cols] of Object.entries(ENTRY_COLUMNS)) {
   });
 
   // gets all entries in a category for a trip
-  app.get(`/trips/:tripId/${table}`, async (req, res) => {
+  app.get(`/trips/:tripId/${table}`, requireTripOwner, async (req, res) => {
     try {
       const result = await pool.query(
         `SELECT * FROM ${table} WHERE trip_id = $1 ORDER BY id`,
@@ -164,7 +162,7 @@ for (const [table, cols] of Object.entries(ENTRY_COLUMNS)) {
   });
 
   // updates an entry in a category
-  app.put(`/trips/:tripId/${table}/:id`, async (req, res) => {
+  app.put(`/trips/:tripId/${table}/:id`, requireTripOwner, async (req, res) => {
     const values = cols.map(c => (req.body[c] === '' || req.body[c] === undefined) ? null : req.body[c]);
     const setColumns = cols.map((c, i) => `${c} = $${i + 3}`).join(', ');
     try {
