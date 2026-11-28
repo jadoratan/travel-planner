@@ -42,13 +42,23 @@ app.post('/login', async function(req, res) {
     //look for a user with matching username and password
     try {
         const result = await pool.query(
-            'SELECT id FROM users WHERE username = $1 AND password = $2',
-            [username, password]
+            'SELECT id FROM users WHERE username = $1',
+            [username]
         );
-        if (result.rows.length === 0) {
-            return res.status(401).json({ error: 'Invalid username or password' });
+        const user = result.rows[0];
+
+        // if no such user exists or password is incorrect
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+          return res.status(401).json({ error: 'Invalid username or password' });
         }
-        res.json({ id: result.rows[0].id });
+
+        // otherwise, give user a token that expires in an hour
+        const token = jwt.sign(
+          { userId: user.id },
+          process.env.JWT_SECRET,
+          { expiresIn: '1h' }
+        );
+        res.json({ token });
     } catch (err) {
         console.error(err)
         res.status(500).json({ error: 'Something went wrong' });
