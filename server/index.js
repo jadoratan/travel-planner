@@ -23,9 +23,11 @@ app.post('/signup', async function(req, res) {
     const { first_name, last_name, username, password, dob } = req.body;
     //try to insert signed up user into database
     try {
+        // hash password before inserting user into database
+        const password_hash = await bcrypt.hash(password, 10); // cost factor of 10
         const result = await pool.query(
             'INSERT INTO users (first_name, last_name, username, password, dob) VALUES ($1, $2, $3, $4, $5) RETURNING id',
-            [first_name, last_name, username, password, dob]
+            [first_name, last_name, username, password_hash, dob]
         );
         res.status(201).json({ id: result.rows[0].id })
     } catch (err) {
