@@ -17,10 +17,10 @@ function AIResponse({response}){
       ref={boxRef}
       className="ai-response"
       tabIndex={0} // lets keyboard users focus the box and scroll it with arrow keys
-      aria-label="Gemini's response"
+      aria-label="Personal Travel Agent's response"
       aria-live="polite"
     >
-      <p className="ai-response-label">Gemini</p>
+      <p className="ai-response-label">Personal Travel Agent</p>
       <p className="ai-response-text">{response}</p>
     </div>
   );
@@ -35,8 +35,8 @@ export default function AIPopup({
     extraData = {}, // fields to send that aren't in the form, e.g. { user_id }
 }){
 
-  //gemini response
-  const [gemResponse, setGemResponse] = useState('');
+  //LLM response
+  const [llmResponse, setLlmResponse] = useState('');
 
   //useRef helps close the <dialog> / popup modal which is hidden initially
   const popupRef = useRef(null);
@@ -63,7 +63,7 @@ export default function AIPopup({
         const form = e.currentTarget;
         const values = Object.fromEntries(new FormData(form).entries());
         setError('');
-        setGemResponse('thinking...');
+        setLlmResponse('thinking...');
       
         try {
             const response = await fetch(endpoint, {
@@ -77,17 +77,17 @@ export default function AIPopup({
             }
 
             const saved = await response.json();
-            setGemResponse(saved.reply);
+            setLlmResponse(saved.reply);
             
         } catch (submitError) {
-            setGemResponse(''); // clear "thinking..." so it doesn't stay on screen next to the error
+            setLlmResponse(''); // clear "thinking..." so it doesn't stay on screen next to the error
             setError(submitError instanceof Error ? submitError.message : 'Unable to send message.');
         }
         
     };
   
     const closePopup = () => {
-      setGemResponse('');
+      setLlmResponse('');
       setError('');
       onClose();
     }
@@ -99,13 +99,13 @@ export default function AIPopup({
       onClose={onClose}
       className = "popup"
     >
-      <h2 id = "popup-title" className = "popup-title">Chat with Gemini for Suggestions</h2>
+      <h2 id = "popup-title" className = "popup-title">Chat with Your Personal Travel Agent for Suggestions</h2>
       <form className = "popup-form" onSubmit={handleSubmit}>
 
         <input name = "trip" placeholder="your trip destination..."/>
         <input name = "message" placeholder="your question here..."/>
 
-        {gemResponse !== "" && <AIResponse response = {gemResponse}/>}
+        {llmResponse !== "" && <AIResponse response = {llmResponse}/>}
 
         <button type="submit" className="popup-button">Ask!</button>
         {error && <p className="popup-error" role="alert">{error}</p>}

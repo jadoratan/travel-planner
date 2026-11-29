@@ -233,7 +233,7 @@ export default function Dashboard({navigatePage, userId}) {
         />
 
 
-        <button name="AI Suggestions" className = "action-button" disabled={!currentTripID} onClick={() => setAIPopupOpen(true)}>AI Suggestions</button>
+        <button name="Personal Travel Agent" className = "action-button" disabled={!currentTripID} onClick={() => setAIPopupOpen(true)}>Personal Travel Agent</button>
         <AIPopup
           isOpen={AIPopupOpen}
           onClose={() => setAIPopupOpen(false)}

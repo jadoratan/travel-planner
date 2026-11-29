@@ -1,4 +1,4 @@
-/* Gemini response box: fixed max height, scrolls internally when the reply is long */
+/* LLM response box: fixed max height, scrolls internally when the reply is long */
 
 .popup .ai-response {
   max-height: 240px;
@@ -27,6 +27,6 @@
 .popup .ai-response-text {
   margin: 0;
   line-height: 1.5;
-  white-space: pre-wrap; /* keep Gemini's line breaks and lists instead of merging them into one paragraph */
+  white-space: pre-wrap; /* keep the LLM's line breaks and lists instead of merging them into one paragraph */
   overflow-wrap: anywhere; /* break long URLs so they don't widen the popup */
 }

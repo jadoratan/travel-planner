@@ -53,13 +53,13 @@ app.post('/login', async function(req, res) {
     }
 });
 
-// set GEMINI_STUB=true in server/.env to return a fake reply without calling Gemini (no API key needed)
-const USE_GEMINI_STUB = process.env.GEMINI_STUB === 'true';
+// set LLM_STUB=true in server/.env to return a fake reply without calling the LLM (no API key needed)
+const USE_LLM_STUB = process.env.LLM_STUB === 'true';
 
 app.post('/chat', async (req, res) => {
   const { message, trip } = req.body;
 
-  if (USE_GEMINI_STUB) {
+  if (USE_LLM_STUB) {
     // test hook: a message of "fail" returns an error so the popup's error display can be checked
     if (message === 'fail') {
       return res.status(500).json({ error: 'Chat failed (stub)' });
