@@ -229,6 +229,19 @@ body {
   flex-direction: column;
   gap: 20px;
   padding: 0;
+  /* fixed width so hint text appearing/changing never resizes the inputs */
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+}
+
+/* subtle valid/invalid hint under a field (same size as field labels) */
+.login-panel .field-hint {
+  margin: -14px 0 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #7a7a7a;
+  text-align: center;
 }
 
 /* Works with a TextField that renders <label> + <input> (or just <input>) */

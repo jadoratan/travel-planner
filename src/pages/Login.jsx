@@ -77,7 +77,7 @@ export default function Login({ navigatePage, onLogin }) {
           type = "text"
         />
 
-        {username && !validFields.username && <p>Username must be at least 4 letters, numbers, or underscores</p>}
+        {username && !validFields.username && <p className="field-hint">Username must be at least 4 letters, numbers, or underscores</p>}
 
         <TextField
           fieldName="password"
@@ -93,7 +93,7 @@ export default function Login({ navigatePage, onLogin }) {
           Log in
         </button>
 
-        {password && !validFields.password && <p>Password must be at least 8 characters</p>}
+        {password && !validFields.password && <p className="field-hint">Password must be at least 8 characters</p>}
 
         {message && <p>{message}</p>}
 
