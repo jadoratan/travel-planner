@@ -2,9 +2,9 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { Pool } from 'pg';
-import { GoogleGenAI } from '@google/genai';
+import Anthropic from '@anthropic-ai/sdk';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const app = express();
 
 const pool = new Pool({
@@ -71,12 +71,16 @@ app.post('/chat', async (req, res) => {
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: `You are a travel assistant. The user's trip: ${JSON.stringify(trip)}.
+    const response = await ai.messages.create({
+      model: 'claude-haiku-5-5',
+      max_tokens: 16000,
+      messages: [{
+        role: 'user',
+        content: `You are a travel assistant. The user's trip: ${JSON.stringify(trip)}.
 Suggest specific activity ideas. User: ${message}`,
+      }],
     });
-    res.json({ reply: response.text });
+    res.json({ reply: response.content.filter(b => b.type === 'text').map(b => b.text).join('') });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Chat failed' });
