@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { signUpAndLogIn } from './helpers/auth';
 import { createTrip, tripButton, expectCurrentTrip } from './helpers/trips';
-import { fillManualEntry } from './helpers/manualEntry';
+import { fillManualEntry, openPopup } from './helpers/manualEntry';
 
 // type into sidebar search bar and press enter
 async function searchTrips(page, text) {
@@ -38,6 +38,9 @@ test('search finds a trip through one of its activities', async ({ page }) => {
     await tripButton(page, 'Japan Trip').click();
     await page.getByRole('button', { name: /activity/i }).click();
     await fillManualEntry(page, { name: 'Disney Sea', location: 'Tokyo' });
+
+    // wait for the popup to finish saving and close before using the search bar
+    await expect(openPopup(page)).toBeHidden();
 
     // "disney" isn't in the trip name or destination, only in the activity
     await searchTrips(page, 'disney');
