@@ -115,6 +115,24 @@ app.post('/trips', async function(req, res) {
     }
 });
 
+// updates trip's name, destination, & dates
+app.put('/trips/:id', async function(req, res) {
+    const { name, destination, start_date, end_date } = req.body;
+    try {
+        const result = await pool.query(
+            'UPDATE trips SET name = $1, destination = $2, start_date = $3, end_date = $4 WHERE id = $5 RETURNING *',
+            [name, destination || null, start_date || null, end_date || null, req.params.id]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Trip not found' });
+        }
+        res.json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
 // gets all the logged-in user's trips
 app.get('/trips', async function(req, res) {
     const { user_id } = req.query;
