@@ -84,7 +84,8 @@ app.post('/chat', async (req, res) => {
   try {
     const response = await ai.messages.create({
       model: 'claude-haiku-5-5',
-      max_tokens: 16000,
+      max_tokens: 2000,
+      output_config: { effort: 'low' },
       system: TRAVEL_AGENT_PROMPT,
       messages: [{
         role: 'user',
