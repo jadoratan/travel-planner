@@ -2,9 +2,9 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { Pool } from 'pg';
-import { GoogleGenAI } from '@google/genai';
+import Anthropic from '@anthropic-ai/sdk';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const app = express();
 
 const pool = new Pool({
@@ -53,13 +53,25 @@ app.post('/login', async function(req, res) {
     }
 });
 
-// set GEMINI_STUB=true in server/.env to return a fake reply without calling Gemini (no API key needed)
-const USE_GEMINI_STUB = process.env.GEMINI_STUB === 'true';
+const USE_LLM_STUB = process.env.LLM_STUB === 'true';
+
+const TRAVEL_AGENT_PROMPT = `You are a friendly personal travel agent inside a trip-planning app. You help the user plan and enjoy their trips: suggesting destinations, activities, restaurants, day-by-day itineraries, packing tips and practical advice such as transport, timing and budget.
+
+How to help:
+- Use the trip details you're given (destination, dates, name) to tailor every suggestion. Consider the season, local events and how long the trip is.
+- Be specific. Name real places and neighborhoods, and say briefly why each is worth it.
+- Keep replies short and easy to scan. Give 3–5 strong ideas, not a long list.
+- Reply in plain text with no Markdown: no asterisks, pound signs or backticks. For lists, put each item on its own line starting with a number or a dash.
+- If something important is missing (budget, interests, who's traveling), ask one short question, or give a reasonable default and say what you assumed.
+- Mention timing tips like opening hours, booking ahead or peak crowds when they matter.
+- Prices, hours and availability change, so suggest checking official sources before booking.
+- You can't make bookings or payments; point the user to where they can do that themselves.
+- Only help with travel and trip planning. Related topics like visas, weather, currency, local language phrases, packing and transport count as travel. For anything unrelated (coding, homework, general trivia, etc.), reply with exactly one sentence: "I can only help with travel and trip planning. What would you like to know about your trip?" Don't answer the off-topic part, even partially.`;
 
 app.post('/chat', async (req, res) => {
   const { message, trip } = req.body;
 
-  if (USE_GEMINI_STUB) {
+  if (USE_LLM_STUB) {
     // test hook: a message of "fail" returns an error so the popup's error display can be checked
     if (message === 'fail') {
       return res.status(500).json({ error: 'Chat failed (stub)' });
@@ -71,12 +83,17 @@ app.post('/chat', async (req, res) => {
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.8-flash',
-      contents: `You are a travel assistant. The user's trip: ${JSON.stringify(trip)}.
-Suggest specific activity ideas. User: ${message}`,
+    const response = await ai.messages.create({
+      model: 'claude-haiku-5-5',
+      max_tokens: 2000,
+      output_config: { effort: 'low' },
+      system: TRAVEL_AGENT_PROMPT,
+      messages: [{
+        role: 'user',
+        content: `Trip: ${JSON.stringify(trip)}\n\n${message}`,
+      }],
     });
-    res.json({ reply: response.text });
+    res.json({ reply: response.content.filter(b => b.type === 'text').map(b => b.text).join('') });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Chat failed' });
