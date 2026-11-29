@@ -50,7 +50,7 @@ export default function Login({ navigatePage, onLogin }) {
 
       if (res.ok) {
         const data = await res.json();
-        onLogin(data.id);
+        onLogin(data.token);
         navigatePage("dashboard")
       } else {
         setMessage('Invalid username or password');

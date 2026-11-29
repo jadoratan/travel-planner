@@ -21,7 +21,7 @@ app.post('/signup', async function(req, res) {
         // hash password before inserting user into database
         const password_hash = await bcrypt.hash(password, 10); // cost factor of 10
         const result = await pool.query(
-            'INSERT INTO users (first_name, last_name, username, password, dob) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+            'INSERT INTO users (first_name, last_name, username, password_hash, dob) VALUES ($1, $2, $3, $4, $5) RETURNING id',
             [first_name, last_name, username, password_hash, dob]
         );
         res.status(201).json({ id: result.rows[0].id })
@@ -37,13 +37,13 @@ app.post('/login', async function(req, res) {
     //look for a user with matching username and password
     try {
         const result = await pool.query(
-            'SELECT id, password FROM users WHERE username = $1',
+            'SELECT id, password_hash FROM users WHERE username = $1',
             [username]
         );
         const user = result.rows[0];
 
         // if no such user exists or password is incorrect
-        if (!user || !(await bcrypt.compare(password, user.password))) {
+        if (!user || !(await bcrypt.compare(password, user.password_hash))) {
           return res.status(401).json({ error: 'Invalid username or password' });
         }
 

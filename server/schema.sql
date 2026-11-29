@@ -1,10 +1,10 @@
 CREATE TABLE IF NOT EXISTS users (
-    id         SERIAL PRIMARY KEY,
-    first_name TEXT NOT NULL,
-    last_name  TEXT NOT NULL,
-    username   TEXT NOT NULL UNIQUE,
-    password   TEXT NOT NULL,
-    dob        DATE NOT NULL
+    id              SERIAL PRIMARY KEY,
+    first_name      TEXT NOT NULL,
+    last_name       TEXT NOT NULL,
+    username        TEXT NOT NULL UNIQUE,
+    password_hash   TEXT NOT NULL,
+    dob             DATE NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS trips (

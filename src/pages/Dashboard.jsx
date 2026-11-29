@@ -3,13 +3,14 @@ import ManualEntryPopup from '../components/ManualEntryPopup';
 import AIPopup from '../components/AIPopup';
 import TripSidebar from '../components/TripSidebar';  
 import SortItinerary from '../components/SortItinerary';
+import { apiFetch } from '../api';
 
 import {ActivityInfoDisplayCard, AccomodationInfoDisplayCard1, AccomodationInfoDisplayCard2, TransportInfoDisplayCard} from '../components/InfoDisplayCard'
 
 import './Dashboard.css';
 import '../components/TripSidebar.css'
 
-export default function Dashboard({navigatePage, userId}) {
+export default function Dashboard({ onLogout }) {
 
 
   /* MANUAL ENTRY FUNCTIONALITY*/
@@ -71,8 +72,7 @@ export default function Dashboard({navigatePage, userId}) {
 
   // load this user's saved trips whenever the logged-in user changes
   useEffect(() => {
-    if (!userId) { return; }
-    fetch(`http://localhost:3001/trips?user_id=${userId}`)
+    apiFetch('/trips')
       .then((res) => {
         if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
         return res.json();
@@ -82,7 +82,7 @@ export default function Dashboard({navigatePage, userId}) {
         if (data.length > 0) { setCurrentTripID(data[0].id); }
       })
       .catch((err) => console.error(err));
-  }, [userId]);
+  }, []);
 
   const displayTrip = trips.find(t => t.id === currentTripID);
 
@@ -100,17 +100,17 @@ export default function Dashboard({navigatePage, userId}) {
   useEffect(() => {
     if (!currentTripID) { return; }
 
-    fetch(`http://localhost:3001/trips/${currentTripID}/transportation`)
+    apiFetch(`/trips/${currentTripID}/transportation`)
       .then((res) => res.json())
       .then((data) => setTransportation(data))
       .catch((err) => console.error(err));
 
-    fetch(`http://localhost:3001/trips/${currentTripID}/accommodations`)
+    apiFetch(`/trips/${currentTripID}/accommodations`)
       .then((res) => res.json())
       .then((data) => setAccommodations(data))
       .catch((err) => console.error(err));
 
-    fetch(`http://localhost:3001/trips/${currentTripID}/activities`)
+    apiFetch(`/trips/${currentTripID}/activities`)
       .then((res) => res.json())
       .then((data) => setActivities(data))
       .catch((err) => console.error(err));
@@ -118,7 +118,7 @@ export default function Dashboard({navigatePage, userId}) {
 
   
 
-  /* EDIT ENTRIES FUNCTIONALITY*/
+  /* EDIT ENTRIES FUNCTIONALITY */
   const [editing, setEditing] = useState(null); // which entry is being edited, e.g. { table: "activities", entry: {...} }
 
   const inputsByTable = {
@@ -151,13 +151,12 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setNewTripPopupOpen(false)}
           title="New Trip Information"
           inputs={tripInputs}
-          endpoint="http://localhost:3001/trips"
-          extraData={{ user_id: userId }}
+          endpoint="/trips"
           onSaved={(trip) => { setTrips(t => [...t, trip]); setCurrentTripID(trip.id); }}
         />
 
         <TripSidebar trips={trips} selectTrip={filterCurrentTrip}></TripSidebar>
-        <button className = "logout-button" onClick={() => navigatePage("login")}>log out</button>
+        <button className = "logout-button" onClick={onLogout}>log out</button>
       </div>
 
       <div style={{height:"3rem"}}></div>
@@ -174,7 +173,7 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setTransportationPopupOpen(false)}
           title="Transportation Information"
           inputs={transportationInputs}
-          endpoint={`http://localhost:3001/trips/${currentTripID}/transportation`}
+          endpoint={`/trips/${currentTripID}/transportation`}
           onSaved={(entry) => setTransportation(t => [...t, entry])}
         />
 
@@ -185,7 +184,7 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setAccommodationsPopupOpen(false)}
           title="Accommodations Information"
           inputs={accommodationsInputs}
-          endpoint={`http://localhost:3001/trips/${currentTripID}/accommodations`}
+          endpoint={`/trips/${currentTripID}/accommodations`}
           onSaved={(entry) => setAccommodations(a => [...a, entry])}
         />
 
@@ -195,7 +194,7 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setActivityPopupOpen(false)}
           title="Activity Information"
           inputs={activityInputs}
-          endpoint={`http://localhost:3001/trips/${currentTripID}/activities`}
+          endpoint={`/trips/${currentTripID}/activities`}
           onSaved={(entry) => setActivities(a => [...a, entry])}
         />
 
@@ -229,7 +228,7 @@ export default function Dashboard({navigatePage, userId}) {
             onClose={() => setEditing(null)}
             title="Edit Entry"
             inputs={inputsByTable[editing.table]}
-            endpoint={`http://localhost:3001/trips/${currentTripID}/${editing.table}/${editing.entry.id}`}
+            endpoint={`/trips/${currentTripID}/${editing.table}/${editing.entry.id}`}
             method="PUT"
             initialValues={editing.entry}
             onSaved={saveEdit}

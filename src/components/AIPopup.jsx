@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import { useEffect, useRef, useState } from 'react';
 import './ManualEntryPopup.css';
 import './AIPopup.css';
@@ -31,7 +32,7 @@ export default function AIPopup({
     onClose,
     onSaved,
     title,
-    endpoint = 'http://localhost:3001/chat',
+    endpoint = '/chat',
     extraData = {}, // fields to send that aren't in the form, e.g. { user_id }
 }){
 
@@ -66,9 +67,8 @@ export default function AIPopup({
         setGemResponse('thinking...');
       
         try {
-            const response = await fetch(endpoint, {
+            const response = await apiFetch(endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...values}),
             });
 
