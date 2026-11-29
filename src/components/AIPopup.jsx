@@ -35,7 +35,6 @@ export default function AIPopup({
     extraData = {}, // fields to send that aren't in the form, e.g. { user_id }
 }){
 
-  //LLM response
   const [llmResponse, setLlmResponse] = useState('');
 
   //useRef helps close the <dialog> / popup modal which is hidden initially
