@@ -69,20 +69,42 @@ export default function Dashboard({navigatePage, userId}) {
   const [trips, setTrips] = useState([]);
   const [currentTripID, setCurrentTripID] = useState(null);
 
-  // load this user's saved trips whenever the logged-in user changes
+  /* SEARCH FUNCTIONALITY*/
+  const [searchText, setSearchText] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
+
+  // load the user's trips when they log in or press enter when searching
   useEffect(() => {
     if (!userId) { return; }
-    fetch(`http://localhost:3001/trips?user_id=${userId}`)
+
+    let url = `http://localhost:3001/trips?user_id=${userId}`;
+    if (submittedSearch.trim() !== '') {
+      // encodeURIComponent turns special characters (like spaces, & and #) into URL-safe text (found this online)
+      url += `&search=${encodeURIComponent(submittedSearch.trim())}`;
+    }
+
+    fetch(url)
       .then((res) => {
         if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
         return res.json();
       })
       .then((data) => {
         setTrips(data);
-        if (data.length > 0) { setCurrentTripID(data[0].id); }
+        // searching changes the trip list on the left, so decide which trip to show on the right:
+        // if the trip being shown is still in the list, keep showing it
+        // if it got filtered out, show the first trip in the new list (or nothing if there are no results)
+        setCurrentTripID((prev) => {
+          if (data.find(t => t.id === prev)) {
+            return prev;
+          }
+          if (data.length > 0) {
+            return data[0].id;
+          }
+          return null;
+        });
       })
       .catch((err) => console.error(err));
-  }, [userId]);
+  }, [userId, submittedSearch]);
 
   const displayTrip = trips.find(t => t.id === currentTripID);
 
@@ -156,7 +178,21 @@ export default function Dashboard({navigatePage, userId}) {
           onSaved={(trip) => { setTrips(t => [...t, trip]); setCurrentTripID(trip.id); }}
         />
 
+        <form onSubmit={(e) => { e.preventDefault(); setSubmittedSearch(searchText); }}>
+          <input
+            type="text"
+            className="sidebar-search"
+            placeholder="Search trips, places, activities..."
+            aria-label="Search trips"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+        </form>
+
         <TripSidebar trips={trips} selectTrip={filterCurrentTrip}></TripSidebar>
+        {trips.length === 0 && submittedSearch.trim() !== '' && (
+          <p className="trip-empty">No trips match "{submittedSearch.trim()}"</p>
+        )}
         <button className = "logout-button" onClick={() => navigatePage("login")}>log out</button>
       </div>
 
