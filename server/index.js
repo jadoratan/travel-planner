@@ -296,13 +296,42 @@ app.delete('/trips/:tripId/checklist/:id', async function(req, res) {
     }
 });
 
-// gets all the logged-in user's trips
+/* [GENAI USE]
+[prompt]: I got a basic search working for the trip name and destination using what we
+learned in the L8 slides (SELECT, WHERE, AS) and kept the $1 $2 placeholders that we learned about. But I needed to ask Claude how to search through each trip's
+activities, accommodations, and transportation in the same query, and how to
+still show all trips when the search bar is empty.
+
+[response]: It suggested LEFT JOINs on the 3 entry tables, DISTINCT so the same
+trip doesn't show up more than once, and checking if $2 is null to skip the search.
+
+[reflection]: The first SQL query Claude gave me used EXISTS subqueries which we never learned, so i changed it to joins since that's what was in the slides and it made
+more sense to me. I had to look up why it needed to be a LEFT JOIN, and it's because
+a normal join would hide trips that don't have any activities or hotels yet.
+*/
+
+// gets all the logged-in user's trips, can also filter with ?search=
 app.get('/trips', async function(req, res) {
-    const { user_id } = req.query;
+    const { user_id, search } = req.query;
+
+    // empty search = show every trip
+    const searchTerm = search && search.trim() !== '' ? `%${search.trim()}%` : null;
+
     try {
         const result = await pool.query(
-            'SELECT * FROM trips WHERE user_id = $1 ORDER BY start_date NULLS LAST, id',
-            [user_id]
+            `SELECT DISTINCT t.*
+             FROM trips AS t
+             LEFT JOIN activities AS a ON a.trip_id = t.id
+             LEFT JOIN accommodations AS h ON h.trip_id = t.id
+             LEFT JOIN transportation AS tr ON tr.trip_id = t.id
+             WHERE t.user_id = $1
+               AND ($2::text IS NULL
+                 OR t.name ILIKE $2 OR t.destination ILIKE $2
+                 OR a.name ILIKE $2 OR a.location ILIKE $2
+                 OR h.name ILIKE $2 OR h.city ILIKE $2 OR h.country ILIKE $2
+                 OR tr.depart_location ILIKE $2 OR tr.arrive_location ILIKE $2)
+             ORDER BY t.start_date NULLS LAST, t.id`,
+            [user_id, searchTerm]
         );
         res.json(result.rows);
     } catch (err) {

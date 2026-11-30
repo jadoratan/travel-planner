@@ -233,6 +233,34 @@ confused for the CSS rules for displaying the itineary details.
   background: rgba(159, 192, 184, 0.35);
 }
 
+/* [GENAI USE]
+[prompt]: I asked Claude to style a search bar for the top of the trip sidebar so it
+matches the rest of the sidebar (same colors and rounded borders as the trip buttons)
+
+[response]: It gave me the .sidebar-search styles using the --wf color variables
+that are already in this file. It also gave box-sizing so the input doesn't stick out past the sidebar, and a :focus rule that turns the border teal when you click into it.
+
+[reflection]: I made sure to reuse the same variables my teammates set up to keep the search bar consistent with the sidebar without making new colors. I didn’t know what box-sizing was, but researched and found out it makes the padding count inside the width instead of adding to it. 
+*/
+
+/* ---------- Search bar ---------- */
+
+.sidebar-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  font: inherit;
+  color: var(--wf-plum);
+  background: #fff;
+  border: 2px solid var(--wf-sage);
+  border-radius: 14px;
+}
+
+.sidebar-search:focus {
+  outline: none;
+  border-color: var(--wf-teal);
+}
+
 /* ---------- Trip list ---------- */
 
 .trip-sidebar-list {
