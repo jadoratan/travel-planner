@@ -1,6 +1,26 @@
+/*
+[GENAI USE]
+
+[prompt]: Implement the ticket (ai_agent_ui_ticket.md: "[Travel Agent] Return structured responses and render suggestions as collapsible cards").
+
+[response]: The response box no longer has a fixed height or its own scrollbar; it grows with its content and the
+popup (max-height 90vh, overflow-y auto in ManualEntryPopup.css) scrolls instead. Added styles for the filter and
+follow-up chips, the collapsible suggestion cards (rotating chevron) and the loading skeleton, all using the
+existing --wf-* palette and the pill/16px-radius shapes from the popup.
+
+[reflection]:
+*/
+
+/* [GENAI USE]: the travel agent popup is wider than the other popups (440px) so the cards have room */
+.popup.popup--wide {
+  max-width: 640px;
+}
+
+/* [GENAI USE]: response box grows with its content (fixed height + inner scroll removed) */
 .popup .ai-response {
-  max-height: 240px;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding: 14px 16px;
   text-align: left;
   color: var(--wf-plum);
@@ -9,14 +29,8 @@
   border-radius: 16px;
 }
 
-.popup .ai-response:focus-visible {
-  outline: none;
-  border-color: var(--wf-teal);
-  box-shadow: 0 0 0 4px rgba(159, 192, 184, 0.55);
-}
-
 .popup .ai-response-label {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--wf-teal);
@@ -27,4 +41,199 @@
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere; /* break long URLs so they don't widen the popup */
+}
+
+/* [GENAI USE]: filter and follow-up chips */
+.popup .ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.popup .ai-chip {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--wf-teal);
+  background: #fff;
+  border: 2px solid var(--wf-sage);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.popup .ai-chip--category {
+  text-transform: capitalize;
+}
+
+.popup .ai-chip:hover {
+  border-color: var(--wf-teal);
+}
+
+.popup .ai-chip[aria-pressed="true"] {
+  color: var(--wf-blush);
+  background: var(--wf-teal);
+  border-color: var(--wf-teal);
+}
+
+.popup .ai-chip--follow-up {
+  text-align: left;
+  background: var(--wf-blush);
+}
+
+.popup .ai-chip:focus-visible,
+.popup .suggestion-card-header:focus-visible {
+  outline: 3px solid var(--wf-sea);
+  outline-offset: 2px;
+}
+
+.popup .ai-follow-ups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.popup .ai-follow-ups-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--wf-ink);
+}
+
+/* [GENAI USE]: collapsible suggestion cards */
+.popup .suggestion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.popup .suggestion-card {
+  background: var(--wf-blush);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  transition: border-color 0.15s;
+}
+
+.popup .suggestion-card--expanded {
+  border-color: var(--wf-sage);
+}
+
+.popup .suggestion-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--wf-plum);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.popup .suggestion-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.popup .suggestion-card-title {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.popup .suggestion-card-meta {
+  font-size: 0.8125rem;
+  color: var(--wf-ink);
+}
+
+.popup .suggestion-card-tag {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--wf-teal);
+  background: #fff;
+  border-radius: 999px;
+}
+
+.popup .suggestion-card-chevron {
+  flex-shrink: 0;
+  color: var(--wf-teal);
+  transition: transform 0.2s;
+}
+
+.popup .suggestion-card--expanded .suggestion-card-chevron {
+  transform: rotate(180deg);
+}
+
+.popup .suggestion-card-blurb {
+  margin: 0;
+  padding: 0 12px 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* [GENAI USE]: loading skeleton */
+.popup .suggestion-card--skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.popup .skeleton-line {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--wf-blush) 0%, #fff7f3 50%, var(--wf-blush) 100%);
+  background-size: 200% 100%;
+  animation: ai-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.popup .suggestion-card--skeleton .skeleton-line {
+  background-color: #fff;
+  background-image: linear-gradient(90deg, #fff 0%, var(--wf-blush) 50%, #fff 100%);
+}
+
+.popup .skeleton-line--short {
+  width: 55%;
+}
+
+@keyframes ai-skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* [GENAI USE]: no shimmer or chevron animation for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .popup .skeleton-line {
+    animation: none;
+  }
+
+  .popup .suggestion-card-chevron {
+    transition: none;
+  }
+}
+
+/* [GENAI USE]: screen-reader-only text (the skeleton's "Thinking…") */
+.popup .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
