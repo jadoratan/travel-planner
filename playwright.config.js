@@ -33,9 +33,19 @@ export default defineConfig({
   // Opt out of parallel tests on CI if runner resources are tight
   workers: process.env.CI ? 1 : undefined,
 
-  webServer: {
-    command: 'npm run dev', // Change to 'npm start' if using Create React App
-    url: 'http://localhost:5173/',
-    reuseExistingServer: true,
-  },
+  webServer: [
+    {
+      command: 'node index.js',
+      cwd: './server',
+      port: 3001,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120 * 1000,
+    },
+    {
+      command: 'npm run dev',
+      url: 'http://localhost:5173', // CHANGE THIS if npm run dev uses a different port (e.g., 3000)
+      reuseExistingServer: !process.env.CI,
+      timeout: 120 * 1000,
+    },
+  ],
 });

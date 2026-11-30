@@ -20,8 +20,12 @@ jobs:
           node-version: lts/*
           cache: 'npm'
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
         run: npm ci
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: ./server
 
       - name: Install Playwright Browsers
         run: npx playwright install chromium --with-deps
