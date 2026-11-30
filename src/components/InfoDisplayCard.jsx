@@ -1,6 +1,6 @@
 import './InfoDisplayCard.css'
 
-function InfoDisplayCard({date, time, title, description, onEdit}) {
+function InfoDisplayCard({date, time, title, description, onEdit, onDelete}) {
     return(
         <div className='trip-item'>
             <div className = "trip-time">
@@ -13,12 +13,13 @@ function InfoDisplayCard({date, time, title, description, onEdit}) {
                 <p>{description}</p>
               </div>
               {onEdit && <button onClick={onEdit}>Edit</button>}
+              {onDelete && <button onClick={onDelete}>Delete</button>}
             </div>
         </div>
     );
 }
 
-function TransportInfoDisplayCard({transport, onEdit}){
+function TransportInfoDisplayCard({transport, onEdit, onDelete}){
   return(
     <InfoDisplayCard
       date = {transport.depart_date?.slice(0, 10)}
@@ -26,33 +27,36 @@ function TransportInfoDisplayCard({transport, onEdit}){
       title = {`${transport.type}: ${transport.depart_location} -> ${transport.arrive_location}`}
       description = {`ID: ${transport.confirmation}`}
       onEdit = {onEdit}
+      onDelete = {onDelete}
     />
   );
 }
 
-function AccomodationInfoDisplayCard1({accomodation, onEdit}){
+function AccomodationInfoDisplayCard1({accomodation, onEdit, onDelete}){
   return(
     <InfoDisplayCard
       date = {accomodation.check_in?.slice(0, 10)}
       title = {`Check In: ${accomodation.name}`}
       description = {`at ${accomodation.city}`}
       onEdit = {onEdit}
+      onDelete = {onDelete}
     />
   );
 }
 
-function AccomodationInfoDisplayCard2({accomodation, onEdit}){
+function AccomodationInfoDisplayCard2({accomodation, onEdit, onDelete}){
   return(
     <InfoDisplayCard
       date = {accomodation.check_out?.slice(0, 10)}
       title = {`Check Out: ${accomodation.name}`}
       description = {`at ${accomodation.city}`}
       onEdit = {onEdit}
+      onDelete = {onDelete}
     />
   );
 }
 
-function ActivityInfoDisplayCard({activity, onEdit}){
+function ActivityInfoDisplayCard({activity, onEdit, onDelete}){
   return(
     <InfoDisplayCard
       date = {activity.date?.slice(0, 10)}
@@ -60,6 +64,7 @@ function ActivityInfoDisplayCard({activity, onEdit}){
       title = {activity.name}
       description = {`at ${activity.location}`}
       onEdit = {onEdit}
+      onDelete = {onDelete}
     />
   );
 }

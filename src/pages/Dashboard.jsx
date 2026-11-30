@@ -195,6 +195,20 @@ export default function Dashboard({ onLogout }) {
   }
 
 
+  /* DELETE ENTRIES FUNCTIONALITY*/
+  const [deleting, setDeleting] = useState(null); // which entry the user is being asked to confirm deleting
+
+  // deletes entry on the server, then removes its card from the list
+  async function deleteEntry(){
+    const res = await fetch(`http://localhost:3001/${deleting.table}/${deleting.entry.id}`, { method: 'DELETE' });
+    if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
+
+    if (deleting.table === "transportation") { setTransportation(list => list.filter(e => e.id !== deleting.entry.id)); }
+    if (deleting.table === "accommodations") { setAccommodations(list => list.filter(e => e.id !== deleting.entry.id)); }
+    if (deleting.table === "activities") { setActivities(list => list.filter(e => e.id !== deleting.entry.id)); }
+  }
+
+
   return (
     <div className="dashboard">
 
@@ -325,6 +339,14 @@ export default function Dashboard({ onLogout }) {
           accommodations={accommodations}
           activities={activities}
           setEditing={setEditing}
+          setDeleting={setDeleting}
+        />
+        <ConfirmPopup
+          isOpen={deleting !== null}
+          onClose={() => setDeleting(null)}
+          onConfirm={deleteEntry}
+          title="Delete Entry?"
+          message="This will permanently delete this entry from your trip."
         />
       </div>
 
