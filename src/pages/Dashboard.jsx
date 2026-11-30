@@ -5,13 +5,14 @@ import ConfirmPopup from '../components/ConfirmPopup';
 import TripSidebar from '../components/TripSidebar';  
 import SortItinerary from '../components/SortItinerary';
 import Checklist from '../components/Checklist';
+import { apiFetch } from '../api';
 
 import {ActivityInfoDisplayCard, AccomodationInfoDisplayCard1, AccomodationInfoDisplayCard2, TransportInfoDisplayCard} from '../components/InfoDisplayCard'
 
 import './Dashboard.css';
 import '../components/TripSidebar.css'
 
-export default function Dashboard({navigatePage, userId}) {
+export default function Dashboard({ onLogout }) {
 
 
   /* MANUAL ENTRY FUNCTIONALITY*/
@@ -77,15 +78,13 @@ export default function Dashboard({navigatePage, userId}) {
 
   // load the user's trips when they log in or press enter when searching
   useEffect(() => {
-    if (!userId) { return; }
-
-    let url = `http://localhost:3001/trips?user_id=${userId}`;
+    let path = '/trips';
     if (submittedSearch.trim() !== '') {
       // encodeURIComponent turns special characters (like spaces, & and #) into URL-safe text (found this online)
-      url += `&search=${encodeURIComponent(submittedSearch.trim())}`;
+      path += `?search=${encodeURIComponent(submittedSearch.trim())}`;
     }
 
-    fetch(url)
+    apiFetch('/trips')
       .then((res) => {
         if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
         return res.json();
@@ -106,7 +105,7 @@ export default function Dashboard({navigatePage, userId}) {
         });
       })
       .catch((err) => console.error(err));
-  }, [userId, submittedSearch]);
+  }, [submittedSearch]);
 
   const displayTrip = trips.find(t => t.id === currentTripID);
 
@@ -126,43 +125,47 @@ export default function Dashboard({navigatePage, userId}) {
 
   // deletes the trip on the server (its entries are deleted with it), then removes it from the sidebar
   async function deleteTrip(trip){
-    const res = await fetch(`http://localhost:3001/trips/${trip.id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/trips/${trip.id}`, { method: 'DELETE' });
     if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
 
     const remainingTrips = trips.filter(t => t.id !== trip.id);
     setTrips(remainingTrips);
 
     // if the open trip was the one deleted, open the first trip that's left
+    // (if no trips are left, the entries effect below clears the old trip's entries)
     if (trip.id === currentTripID) {
       setCurrentTripID(remainingTrips[0]?.id ?? null);
-    }
-
-    // with no trips left there is nothing to load, so clear the old trip's entries
-    if (remainingTrips.length === 0) {
-      setTransportation([]);
-      setAccommodations([]);
-      setActivities([]);
     }
   }
 
   // load the current trip's entries whenever the selected trip changes
   useEffect(() => {
-    if (!currentTripID) { return; }
+    // no trip selected (e.g. a search with no results), so don't keep showing the old trip's entries
+    if (!currentTripID) {
+      setTransportation([]);
+      setAccommodations([]);
+      setActivities([]);
+      return;
+    }
 
-    fetch(`http://localhost:3001/trips/${currentTripID}/transportation`)
-      .then((res) => res.json())
-      .then((data) => setTransportation(data))
-      .catch((err) => console.error(err));
+    // loads one category
+    // on an error, show an empty list instead of storing { error } (which would crash .map())
+    function loadEntries(table, setEntries) {
+      apiFetch(`/trips/${currentTripID}/${table}`)
+        .then((res) => {
+          if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
+          return res.json();
+        })
+        .then((data) => setEntries(data))
+        .catch((err) => {
+          console.error(err);
+          setEntries([]);
+        });
+    }
 
-    fetch(`http://localhost:3001/trips/${currentTripID}/accommodations`)
-      .then((res) => res.json())
-      .then((data) => setAccommodations(data))
-      .catch((err) => console.error(err));
-
-    fetch(`http://localhost:3001/trips/${currentTripID}/activities`)
-      .then((res) => res.json())
-      .then((data) => setActivities(data))
-      .catch((err) => console.error(err));
+    loadEntries('transportation', setTransportation);
+    loadEntries('accommodations', setAccommodations);
+    loadEntries('activities', setActivities);
   }, [currentTripID]);
 
   
@@ -208,8 +211,7 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setNewTripPopupOpen(false)}
           title="New Trip Information"
           inputs={tripInputs}
-          endpoint="http://localhost:3001/trips"
-          extraData={{ user_id: userId }}
+          endpoint="/trips"
           onSaved={(trip) => { setTrips(t => [...t, trip]); setCurrentTripID(trip.id); }}
         />
 
@@ -235,12 +237,12 @@ export default function Dashboard({navigatePage, userId}) {
           title="Delete Trip?"
           message={`"${tripToDelete?.name}" and all of its transportation, accommodations, and activities will be permanently deleted.`}
         />
-        <button className = "logout-button" onClick={() => navigatePage("login")}>log out</button>
+        <button className = "logout-button" onClick={() => onLogout}>log out</button>
       </div>
 
       <div style={{height:"3rem"}}></div>
 
-      <div class="main-content">
+      <div className="main-content">
         <h1 className = "title">Dashboard Page</h1>
         <h2 className = "subheader">Add Your Plans!</h2>
 
@@ -253,7 +255,7 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setTransportationPopupOpen(false)}
           title="Transportation Information"
           inputs={transportationInputs}
-          endpoint={`http://localhost:3001/trips/${currentTripID}/transportation`}
+          endpoint={`/trips/${currentTripID}/transportation`}
           onSaved={(entry) => setTransportation(t => t.find(x => x.id === entry.id) ? t : [...t, entry])}
         />
 
@@ -264,7 +266,7 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setAccommodationsPopupOpen(false)}
           title="Accommodations Information"
           inputs={accommodationsInputs}
-          endpoint={`http://localhost:3001/trips/${currentTripID}/accommodations`}
+          endpoint={`/trips/${currentTripID}/accommodations`}
           onSaved={(entry) => setAccommodations(a => a.find(x => x.id === entry.id) ? a : [...a, entry])}
         />
 
@@ -274,7 +276,7 @@ export default function Dashboard({navigatePage, userId}) {
           onClose={() => setActivityPopupOpen(false)}
           title="Activity Information"
           inputs={activityInputs}
-          endpoint={`http://localhost:3001/trips/${currentTripID}/activities`}
+          endpoint={`/trips/${currentTripID}/activities`}
           onSaved={(entry) => setActivities(a => a.find(x => x.id === entry.id) ? a : [...a, entry])}
         />
 
@@ -283,6 +285,7 @@ export default function Dashboard({navigatePage, userId}) {
         <AIPopup
           isOpen={AIPopupOpen}
           onClose={() => setAIPopupOpen(false)}
+          extraData={{ trip: displayTrip }}
         />
         
         </div>
@@ -300,7 +303,7 @@ export default function Dashboard({navigatePage, userId}) {
             onClose={() => setEditTripPopupOpen(false)}
             title="Edit Trip"
             inputs={tripInputs}
-            endpoint={`http://localhost:3001/trips/${currentTripID}`}
+            endpoint={`/trips/${currentTripID}`}
             method="PUT"
             // dates come back from the database like "2027-04-01T07:00:00.000Z", so only keep the date part
             initialValues={{
@@ -331,7 +334,7 @@ export default function Dashboard({navigatePage, userId}) {
             onClose={() => setEditing(null)}
             title="Edit Entry"
             inputs={inputsByTable[editing.table]}
-            endpoint={`http://localhost:3001/trips/${currentTripID}/${editing.table}/${editing.entry.id}`}
+            endpoint={`/trips/${currentTripID}/${editing.table}/${editing.entry.id}`}
             method="PUT"
             initialValues={editing.entry}
             onSaved={saveEdit}

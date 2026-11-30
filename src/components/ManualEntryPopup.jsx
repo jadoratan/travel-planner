@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import { useEffect, useRef, useState } from 'react';
 import './ManualEntryPopup.css';
 
@@ -7,7 +8,7 @@ export default function ManualEntryPopup({
     onSaved,
     title,
     inputs,
-    endpoint = 'http://localhost:3001/manual-entry',
+    endpoint = '/manual-entry',
     extraData = {}, // fields to send that aren't in the form, e.g. { user_id }
     method = 'POST', // 'PUT' when editing an entry
     initialValues = {}, // existing entry info to fill in when editing
@@ -39,9 +40,8 @@ export default function ManualEntryPopup({
         setError('');
 
         try {
-            const response = await fetch(endpoint, {
+            const response = await apiFetch(endpoint, {
                 method: method,
-                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ ...values, ...extraData }),
             });
 

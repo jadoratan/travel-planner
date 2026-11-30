@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import { useEffect, useRef, useState } from 'react';
 import './ManualEntryPopup.css';
 import './AIPopup.css';
@@ -20,7 +21,10 @@ A request counter drops replies that arrive after a newer question was asked or 
 export default function AIPopup({
     isOpen,
     onClose,
-    endpoint = 'http://localhost:3001/chat',
+    onSaved,
+    title,
+    endpoint = '/chat',
+    extraData = {}, // fields to send that aren't in the form, like { trip }
 }){
 
   /* [GENAI USE]: reply ({ id, data }), loading flag and refs for follow-up submission / stale-reply checks */
@@ -61,10 +65,9 @@ export default function AIPopup({
         setLoading(true);
 
         try {
-            const response = await fetch(endpoint, {
+            const response = await apiFetch(endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...values}),
+                body: JSON.stringify({ ...values, ...extraData }),
             });
 
             if (!response.ok) {
