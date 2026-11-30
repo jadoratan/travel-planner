@@ -262,7 +262,7 @@ export default function Dashboard({ onLogout }) {
 
         {/* ADDING TRIP INFO ACTIVATION BAR */}
         <div className = "action-bar">
-        <button name="transportation" className = "action-button" disabled={!currentTripID} onClick={() => setTransportationPopupOpen(true)}>transportation </button>
+        <button name="transportation" className = "action-button" disabled={!currentTripID} onClick={() => setTransportationPopupOpen(true)}>Transportation</button>
         {/* don’t add new entry if it's already on the list, so it doesn't show up twice */}
         <ManualEntryPopup
           isOpen={transportationPopupOpen}
@@ -274,7 +274,7 @@ export default function Dashboard({ onLogout }) {
         />
 
 
-        <button name="accommodations" className = "action-button" disabled={!currentTripID} onClick={() => setAccommodationsPopupOpen(true)}>accommodations</button>
+        <button name="accommodations" className = "action-button" disabled={!currentTripID} onClick={() => setAccommodationsPopupOpen(true)}>Accommodations</button>
         <ManualEntryPopup
           isOpen={accommodationsPopupOpen}
           onClose={() => setAccommodationsPopupOpen(false)}
@@ -284,7 +284,7 @@ export default function Dashboard({ onLogout }) {
           onSaved={(entry) => setAccommodations(a => a.find(x => x.id === entry.id) ? a : [...a, entry])}
         />
 
-        <button name="activity" className = "action-button" disabled={!currentTripID} onClick={() => setActivityPopupOpen(true)}>activity</button>
+        <button name="activity" className = "action-button" disabled={!currentTripID} onClick={() => setActivityPopupOpen(true)}>Activity</button>
         <ManualEntryPopup
           isOpen={activityPopupOpen}
           onClose={() => setActivityPopupOpen(false)}
