@@ -26,8 +26,18 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install chromium --with-deps
 
+      - name: Start Docker services
+        run: docker compose up -d --wait
+
       - name: Run Playwright tests
-        run: npx playwright test
+        run: npx playwright test tests/end2end.test.js
+        env:
+          DATABASE_URL: postgresql://myuser:mypassword@localhost:5432/mydatabase
+          POSTGRES_USER: myuser
+          POSTGRES_PASSWORD: mypassword
+          POSTGRES_DB: mydatabase
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v4
