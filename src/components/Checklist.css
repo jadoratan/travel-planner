@@ -1,0 +1,76 @@
+/* [GENAI USE]
+[prompt]: I asked Claude to style the checklist so that it matches the rest of the dashboard.
+
+[response]: Claude reused the --wf color variables my teammates set up, used flex box to
+organize each checklist row, and added text-decoration: line-through for completed items.
+
+[reflection]: I liked that it reused the existing color variables instead of adding new
+ones because it kept the checklist consistent with the sidebar and popups. The line-through
+that it used was new to me, but I learned that it's what crosses out the text when an item
+is checked off.
+*/
+
+.checklist {
+  max-width: 600px;
+  margin: 0 auto 2rem;
+  padding: 16px 20px;
+  background: var(--wf-blush);
+  border-radius: 14px;
+  color: var(--wf-plum);
+}
+
+.checklist-title {
+  margin: 0 0 12px;
+}
+
+.checklist-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.checklist-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid var(--wf-sage);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wf-plum);
+}
+
+.checklist-add,
+.checklist-delete {
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.checklist-add {
+  padding: 8px 16px;
+  background: var(--wf-teal);
+  color: var(--wf-blush);
+}
+
+.checklist-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.checklist-text.done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.checklist-delete {
+  background: transparent;
+  font-size: 1.2rem;
+  color: var(--wf-plum);
+}

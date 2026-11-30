@@ -4,6 +4,7 @@ import AIPopup from '../components/AIPopup';
 import ConfirmPopup from '../components/ConfirmPopup';
 import TripSidebar from '../components/TripSidebar';  
 import SortItinerary from '../components/SortItinerary';
+import Checklist from '../components/Checklist';
 
 import {ActivityInfoDisplayCard, AccomodationInfoDisplayCard1, AccomodationInfoDisplayCard2, TransportInfoDisplayCard} from '../components/InfoDisplayCard'
 
@@ -238,13 +239,14 @@ export default function Dashboard({navigatePage, userId}) {
         {/* ADDING TRIP INFO ACTIVATION BAR */}
         <div className = "action-bar">
         <button name="transportation" className = "action-button" disabled={!currentTripID} onClick={() => setTransportationPopupOpen(true)}>transportation </button>
+        {/* don’t add new entry if it's already on the list, so it doesn't show up twice */}
         <ManualEntryPopup
           isOpen={transportationPopupOpen}
           onClose={() => setTransportationPopupOpen(false)}
           title="Transportation Information"
           inputs={transportationInputs}
           endpoint={`http://localhost:3001/trips/${currentTripID}/transportation`}
-          onSaved={(entry) => setTransportation(t => [...t, entry])}
+          onSaved={(entry) => setTransportation(t => t.find(x => x.id === entry.id) ? t : [...t, entry])}
         />
 
 
@@ -255,7 +257,7 @@ export default function Dashboard({navigatePage, userId}) {
           title="Accommodations Information"
           inputs={accommodationsInputs}
           endpoint={`http://localhost:3001/trips/${currentTripID}/accommodations`}
-          onSaved={(entry) => setAccommodations(a => [...a, entry])}
+          onSaved={(entry) => setAccommodations(a => a.find(x => x.id === entry.id) ? a : [...a, entry])}
         />
 
         <button name="activity" className = "action-button" disabled={!currentTripID} onClick={() => setActivityPopupOpen(true)}>activity</button>
@@ -265,7 +267,7 @@ export default function Dashboard({navigatePage, userId}) {
           title="Activity Information"
           inputs={activityInputs}
           endpoint={`http://localhost:3001/trips/${currentTripID}/activities`}
-          onSaved={(entry) => setActivities(a => [...a, entry])}
+          onSaved={(entry) => setActivities(a => a.find(x => x.id === entry.id) ? a : [...a, entry])}
         />
 
 
@@ -281,6 +283,8 @@ export default function Dashboard({navigatePage, userId}) {
 
         <h2 className='subheader'>{displayTrip?.name ?? "none selected"}</h2>
         <div style={{height:"2rem"}}></div>
+
+        {currentTripID && <Checklist tripId={currentTripID} />}
 
       {/* DISPLAY TRIPS IN CHRONOLOGICAL ORDER */}
       <div className = "trip-list">
