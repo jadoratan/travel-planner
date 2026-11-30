@@ -145,6 +145,14 @@ export default function Dashboard({navigatePage, userId}) {
 
   
 
+  /* EDIT TRIP FUNCTIONALITY*/
+  const [editTripPopupOpen, setEditTripPopupOpen] = useState(false);
+
+  // swap old trip for updated one so the sidebar and heading change right away
+  function saveTripEdit(updated){
+    setTrips(list => list.map(t => t.id === updated.id ? updated : t));
+  }
+
   /* EDIT ENTRIES FUNCTIONALITY*/
   const [editing, setEditing] = useState(null); // which entry is being edited, e.g. { table: "activities", entry: {...} }
 
@@ -246,6 +254,27 @@ export default function Dashboard({navigatePage, userId}) {
         <div style={{height:"2rem"}}></div>
 
         <h2 className='subheader'>{displayTrip?.name ?? "none selected"}</h2>
+        <div className="action-bar">
+          <button className="action-button" disabled={!currentTripID} onClick={() => setEditTripPopupOpen(true)}>edit trip</button>
+        </div>
+
+        {editTripPopupOpen && (
+          <ManualEntryPopup
+            isOpen={true}
+            onClose={() => setEditTripPopupOpen(false)}
+            title="Edit Trip"
+            inputs={tripInputs}
+            endpoint={`http://localhost:3001/trips/${currentTripID}`}
+            method="PUT"
+            // dates come back from the database like "2027-04-01T07:00:00.000Z", so only keep the date part
+            initialValues={{
+              ...displayTrip,
+              start_date: displayTrip?.start_date?.slice(0, 10),
+              end_date: displayTrip?.end_date?.slice(0, 10),
+            }}
+            onSaved={saveTripEdit}
+          />
+        )}
         <div style={{height:"2rem"}}></div>
 
         {currentTripID && <Checklist tripId={currentTripID} />}
