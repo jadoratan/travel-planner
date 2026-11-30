@@ -3,6 +3,9 @@ import express from 'express';
 import cors from 'cors';
 import { Pool } from 'pg';
 import Anthropic from '@anthropic-ai/sdk';
+/* [GENAI USE]: zod + the SDK's zod helper, for schema-enforced travel agent replies */
+import { z } from 'zod';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 
 const ai = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const app = express();
@@ -55,19 +58,91 @@ app.post('/login', async function(req, res) {
 
 const USE_LLM_STUB = process.env.LLM_STUB === 'true';
 
+/*
+[GENAI USE]
+
+[prompt]: Implement the ticket (ai_agent_ui_ticket.md: "[Travel Agent] Return structured responses and render suggestions as collapsible cards").
+
+[response]: The travel agent now replies in schema-enforced JSON (output_config.format built from a Zod schema),
+the reply is validated on the server, retried once if it doesn't parse or validate, and otherwise falls back to
+{ kind: "answer", summary: <raw model text> }. The client only ever receives the parsed object.
+The system prompt below is the updated version from the ticket.
+
+[reflection]:
+*/
+
+/* [GENAI USE]: updated travel agent prompt from the ticket (kind selection + field guidance replace the plain-text formatting rules) */
 const TRAVEL_AGENT_PROMPT = `You are a friendly personal travel agent inside a trip-planning app. You help the user plan and enjoy their trips: suggesting destinations, activities, restaurants, day-by-day itineraries, packing tips and practical advice such as transport, timing and budget.
+
+Your reply is rendered by the app from the structured fields you return, so choose the right "kind":
+- "suggestions": the user wants options or ideas (things to do, places to eat, where to stay). Put a 1–2 sentence framing in "summary" (season, key caveat) and 3–5 strong ideas in "items". Never pad to fill the list.
+- "answer": the user asked a direct question (visas, weather, transport, safety, packing). Answer in "summary" in a few short sentences. Leave "items" empty.
+- "clarify": something essential is missing and a default would be a bad guess. Ask one short question in "summary". Prefer giving suggestions with a stated assumption when you reasonably can.
+- "off_topic": see the last rule below.
 
 How to help:
 - Use the trip details you're given (destination, dates, name) to tailor every suggestion. Consider the season, local events and how long the trip is.
-- Be specific. Name real places and neighborhoods, and say briefly why each is worth it.
-- Keep replies short and easy to scan. Give 3–5 strong ideas, not a long list.
-- Reply in plain text with no Markdown: no asterisks, pound signs or backticks. For lists, put each item on its own line starting with a number or a dash.
-- If something important is missing (budget, interests, who's traveling), ask one short question, or give a reasonable default and say what you assumed.
+- Be specific. Name real places and neighborhoods. In each item's "blurb", say briefly why it's worth it and add one practical tip.
+- Fill "location" and "time_needed" when you know them; pick the closest "category".
+- Write plain text in every field, with no Markdown.
+- Add up to 3 short "follow_ups" the user would naturally ask next, phrased in their voice (e.g. "Where should I stay?").
 - Mention timing tips like opening hours, booking ahead or peak crowds when they matter.
 - Prices, hours and availability change, so suggest checking official sources before booking.
 - You can't make bookings or payments; point the user to where they can do that themselves.
-- Only help with travel and trip planning. Related topics like visas, weather, currency, local language phrases, packing and transport count as travel. For anything unrelated (coding, homework, general trivia, etc.), reply with exactly one sentence: "I can only help with travel and trip planning. What would you like to know about your trip?" Don't answer the off-topic part, even partially.`;
+- Only help with travel and trip planning. Related topics like visas, weather, currency, local language phrases, packing and transport count as travel. For anything unrelated (coding, homework, general trivia, etc.), return kind "off_topic" with exactly this summary: "I can only help with travel and trip planning. What would you like to know about your trip?" Leave items and follow_ups empty. Don't answer the off-topic part, even partially.`;
 
+/* [GENAI USE]: Zod version of the ticket's response schema; it's both sent to the API as the output format and used to validate the reply */
+const SUGGESTION_CATEGORIES = ['nature', 'water', 'culture', 'food', 'nightlife', 'shopping', 'logistics', 'other'];
+
+const AgentResponseSchema = z.strictObject({
+  kind: z.enum(['suggestions', 'answer', 'clarify', 'off_topic']),
+  summary: z.string().describe("1–2 sentences. For 'answer', the full answer (short paragraphs)."),
+  items: z.array(z.strictObject({
+    title: z.string(),
+    category: z.enum(SUGGESTION_CATEGORIES),
+    blurb: z.string().describe("Why it's worth it + a practical tip. 1–3 sentences."),
+    location: z.string().optional(),
+    time_needed: z.string().optional(),
+  })).max(6),
+  follow_ups: z.array(z.string()).max(3),
+});
+
+const agentOutputFormat = zodOutputFormat(AgentResponseSchema);
+
+/* [GENAI USE]: calls the model once and returns its raw text plus the validated reply (null if it didn't parse/validate) */
+async function askTravelAgent(trip, message) {
+  const response = await ai.messages.create({
+    model: 'claude-haiku-5-5',
+    max_tokens: 2000,
+    output_config: { effort: 'low', format: agentOutputFormat },
+    system: TRAVEL_AGENT_PROMPT,
+    messages: [{
+      role: 'user',
+      content: `Trip: ${JSON.stringify(trip)}\n\n${message}`,
+    }],
+  });
+  const rawText = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const stopReason = response.stop_reason;
+  try {
+    return { rawText, stopReason, parsed: agentOutputFormat.parse(rawText) };
+  } catch (err) {
+    console.error(`Travel agent reply failed validation (stop_reason: ${stopReason}):`, err.message);
+    return { rawText, stopReason, parsed: null };
+  }
+}
+
+/* [GENAI USE]: enforces the rules the JSON schema can't express: items only for "suggestions", no follow-ups for "off_topic" */
+function normalizeAgentResponse(reply) {
+  return {
+    ...reply,
+    items: reply.kind === 'suggestions' ? reply.items : [],
+    follow_ups: reply.kind === 'off_topic' ? [] : reply.follow_ups,
+  };
+}
+
+const AGENT_FALLBACK_MESSAGE = 'Sorry, I couldn\'t put together an answer. Please try asking again.';
+
+/* [GENAI USE]: /chat returns the parsed agent reply; retries once on an invalid reply, then falls back to showing the raw text as prose */
 app.post('/chat', async (req, res) => {
   const { message, trip } = req.body;
 
@@ -76,24 +151,40 @@ app.post('/chat', async (req, res) => {
     if (message === 'fail') {
       return res.status(500).json({ error: 'Chat failed (stub)' });
     }
-    await new Promise(resolve => setTimeout(resolve, 500)); // short delay so "thinking..." is visible
+    await new Promise(resolve => setTimeout(resolve, 500)); // short delay so the loading skeleton is visible
     return res.json({
-      reply: `[stub] Ideas for ${trip || 'your trip'} based on "${message}": visit a local market, take a walking tour, try a regional dish.`,
+      kind: 'suggestions',
+      summary: `[stub] Ideas for ${trip || 'your trip'} based on "${message}".`,
+      items: [
+        { title: 'Visit a local market', category: 'food', blurb: 'A quick way to taste regional snacks. Go early, before it gets crowded.', location: 'City center', time_needed: '2 hours' },
+        { title: 'Take a walking tour', category: 'culture', blurb: 'Covers the main sights with local context. Book a day ahead.', time_needed: 'Half a day' },
+        { title: 'Swim at the nearest beach', category: 'water', blurb: 'Good for a slow afternoon. Bring cash for the rental chairs.' },
+      ],
+      follow_ups: ['Where should I stay?', 'Make a 3-day itinerary'],
     });
   }
 
   try {
-    const response = await ai.messages.create({
-      model: 'claude-haiku-5-5',
-      max_tokens: 2000,
-      output_config: { effort: 'low' },
-      system: TRAVEL_AGENT_PROMPT,
-      messages: [{
-        role: 'user',
-        content: `Trip: ${JSON.stringify(trip)}\n\n${message}`,
-      }],
+    let reply = await askTravelAgent(trip, message);
+    // a reply cut off by max_tokens would be cut off again, so only retry other failures
+    if (!reply.parsed && reply.stopReason !== 'max_tokens') {
+      try {
+        reply = await askTravelAgent(trip, message);
+      } catch (err) {
+        console.error('Travel agent retry failed, using the first reply:', err);
+      }
+    }
+    if (reply.parsed) {
+      return res.json(normalizeAgentResponse(reply.parsed));
+    }
+    // with schema-enforced output, text that failed validation is (usually truncated) JSON, which reads badly as prose
+    const rawText = reply.rawText.trim();
+    res.json({
+      kind: 'answer',
+      summary: rawText && !rawText.startsWith('{') ? rawText : AGENT_FALLBACK_MESSAGE,
+      items: [],
+      follow_ups: [],
     });
-    res.json({ reply: response.content.filter(b => b.type === 'text').map(b => b.text).join('') });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Chat failed' });
@@ -127,6 +218,78 @@ app.put('/trips/:id', async function(req, res) {
             return res.status(404).json({ error: 'Trip not found' });
         }
         res.json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+/* CHECKLIST ROUTES */
+
+// gets trip's checklist items
+app.get('/trips/:tripId/checklist', async function(req, res) {
+    try {
+        const result = await pool.query(
+            'SELECT * FROM checklist_items WHERE trip_id = $1 ORDER BY id',
+            [req.params.tripId]
+        );
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+// adds an item to trip's checklist
+app.post('/trips/:tripId/checklist', async function(req, res) {
+    const { text } = req.body;
+
+    // sends back a 400 error so that empty items can't be added to the checklist
+    if (!text || text.trim() === '') {
+        return res.status(400).json({ error: 'Checklist item cannot be empty' });
+    }
+
+    try {
+        const result = await pool.query(
+            'INSERT INTO checklist_items (trip_id, text) VALUES ($1, $2) RETURNING *',
+            [req.params.tripId, text.trim()]
+        );
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+// checks or unchecks item
+app.put('/trips/:tripId/checklist/:id', async function(req, res) {
+    const { done } = req.body;
+    try {
+        const result = await pool.query(
+            'UPDATE checklist_items SET done = $1 WHERE id = $2 AND trip_id = $3 RETURNING *',
+            [done, req.params.id, req.params.tripId]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Checklist item not found' });
+        }
+        res.json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+// removes item from checklist
+app.delete('/trips/:tripId/checklist/:id', async function(req, res) {
+    try {
+        const result = await pool.query(
+            'DELETE FROM checklist_items WHERE id = $1 AND trip_id = $2',
+            [req.params.id, req.params.tripId]
+        );
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: 'Checklist item not found' });
+        }
+        res.status(204).end();
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Something went wrong' });

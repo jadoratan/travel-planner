@@ -63,9 +63,33 @@ CREATE TABLE IF NOT EXISTS activities (
     notes      TEXT
 );
 
+/* [GENAI USE]
+[prompt]: I used the activities table as a reference to make the checklist_items table,
+but I didn't know how to keep track of whether an item was checked off or not. We only
+went over basic SQL in the lecture 8 slides, so I asked Claude how I could do this.
+
+[response]: Claude suggested making a done column with the type BOOLEAN, setting it to
+NOT NULL DEFAULT false so that every new item starts off unchecked without having to send
+it from the frontend.
+
+[reflection]: I didn't know about BOOLEAN in SQL before, but it made sense to use it since
+I just needed to keep track of whether an item was checked off or not. By setting the
+default value to false in the database, I also only had to send the item's text in the
+POST request.
+*/
+
+-- checklist items for a trip (like "renew passport", "book flight tickets", etc.)
+CREATE TABLE IF NOT EXISTS checklist_items (
+    id      SERIAL PRIMARY KEY,
+    trip_id INTEGER NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+    text    TEXT NOT NULL,
+    done    BOOLEAN NOT NULL DEFAULT false
+);
+
 -- Postgres doesn't index foreign keys automatically; these make
 -- "all trips for a user" and "all entries for a trip" lookups fast.
 CREATE INDEX IF NOT EXISTS trips_user_id_idx          ON trips (user_id);
 CREATE INDEX IF NOT EXISTS transportation_trip_id_idx ON transportation (trip_id);
 CREATE INDEX IF NOT EXISTS accommodations_trip_id_idx ON accommodations (trip_id);
 CREATE INDEX IF NOT EXISTS activities_trip_id_idx     ON activities (trip_id);
+CREATE INDEX IF NOT EXISTS checklist_items_trip_id_idx ON checklist_items (trip_id);

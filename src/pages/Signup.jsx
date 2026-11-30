@@ -95,7 +95,7 @@ export default function Signup({navigatePage}) {
             handleEvent={handleFirstNameChange}
             type="text"
         />
-        {validFields?.firstName? <p>VALID</p> : <p>INVALID</p> }
+        {validFields?.firstName? <p className="field-hint">VALID</p> : <p className="field-hint">INVALID</p> }
 
          
 
@@ -105,7 +105,7 @@ export default function Signup({navigatePage}) {
             handleEvent={handleLastNameChange}
             type="text"
         />
-        {validFields?.lastName ? <p>VALID</p> : <p>INVALID</p> }
+        {validFields?.lastName ? <p className="field-hint">VALID</p> : <p className="field-hint">INVALID</p> }
 
          
 
@@ -115,7 +115,7 @@ export default function Signup({navigatePage}) {
             handleEvent={handleDOBChange}
             type="text"
         />
-        {validFields?.dob ? <p>VALID</p> : <p>INVALID</p> }
+        {validFields?.dob ? <p className="field-hint">VALID</p> : <p className="field-hint">INVALID</p> }
 
 
         <TextField
@@ -124,7 +124,7 @@ export default function Signup({navigatePage}) {
             handleEvent={handleUsernameChange}
             type="text"
         />
-        {validFields?.username ? <h2>VALID</h2> : <h2>INVALID: Must be at least 4 characters</h2> }
+        {validFields?.username ? <p className="field-hint">VALID</p> : <p className="field-hint">INVALID: Must be at least 4 characters</p> }
 
          
 
@@ -134,7 +134,7 @@ export default function Signup({navigatePage}) {
             handleEvent={handlePasswordChange}
             type="password"
         />
-        {validFields?.password ? <h2>VALID</h2> : <h2>INVALID: Must be at least 8 characters</h2> }
+        {validFields?.password ? <p className="field-hint">VALID</p> : <p className="field-hint">INVALID: Must be at least 8 characters</p> }
 
          
 
