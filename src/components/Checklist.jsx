@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { apiFetch } from '../api';
 import './Checklist.css';
 
 export default function Checklist({ tripId }) {
@@ -6,14 +7,21 @@ export default function Checklist({ tripId }) {
   const [newItemText, setNewItemText] = useState('');
 
   // every route for this trip's checklist starts with this
-  const checklistUrl = `http://localhost:3001/trips/${tripId}/checklist`;
+  const checklistUrl = `/trips/${tripId}/checklist`;
 
   // load the checklist of the trip that is selected (change when selected trip changes)
   useEffect(() => {
-    fetch(checklistUrl)
-      .then((res) => res.json())
+    apiFetch(checklistUrl)
+      .then((res) => {
+        if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
+        return res.json();
+      })
       .then((data) => setItems(data))
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        // show an empty list instead of storing { error } (which would crash .map())
+        console.error(err);
+        setItems([]);
+      });
   }, [checklistUrl]);
 
   // adds new item to the bottom of list
@@ -21,9 +29,8 @@ export default function Checklist({ tripId }) {
     e.preventDefault();
     if (newItemText.trim() === '') { return; }
 
-    const res = await fetch(checklistUrl, {
+    const res = await apiFetch(checklistUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: newItemText }),
     });
     if (!res.ok) { console.error(`Request failed with status ${res.status}`); return; }
@@ -35,9 +42,8 @@ export default function Checklist({ tripId }) {
 
   // checks or unchecks item
   async function toggleItem(item) {
-    const res = await fetch(`${checklistUrl}/${item.id}`, {
+    const res = await apiFetch(`${checklistUrl}/${item.id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ done: !item.done }),
     });
     if (!res.ok) { console.error(`Request failed with status ${res.status}`); return; }
@@ -48,7 +54,7 @@ export default function Checklist({ tripId }) {
 
   // removes item from list
   async function deleteItem(item) {
-    const res = await fetch(`${checklistUrl}/${item.id}`, { method: 'DELETE' });
+    const res = await apiFetch(`${checklistUrl}/${item.id}`, { method: 'DELETE' });
     if (!res.ok) { console.error(`Request failed with status ${res.status}`); return; }
 
     setItems(list => list.filter(i => i.id !== item.id));
