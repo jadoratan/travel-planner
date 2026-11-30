@@ -407,7 +407,7 @@ it easy for the user to understand the trip data.
   border: 2px solid var(--wf-teal);
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .trip-item .trip-event button:hover {
@@ -424,7 +424,8 @@ it easy for the user to understand the trip data.
 
 .trip-item .trip-event button + button:hover {
   color: var(--wf-blush);
-  background: var(--wf-plum);
+  background: var(--wf-error, #a3341f); /* red on hover to signal a destructive action */
+  border-color: var(--wf-error, #a3341f);
 }
 
 .trip-item .trip-event button:focus-visible {
