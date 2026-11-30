@@ -4,6 +4,7 @@ import AIPopup from '../components/AIPopup';
 import ConfirmPopup from '../components/ConfirmPopup';
 import TripSidebar from '../components/TripSidebar';  
 import SortItinerary from '../components/SortItinerary';
+import Checklist from '../components/Checklist';
 
 import {ActivityInfoDisplayCard, AccomodationInfoDisplayCard1, AccomodationInfoDisplayCard2, TransportInfoDisplayCard} from '../components/InfoDisplayCard'
 
@@ -246,6 +247,8 @@ export default function Dashboard({navigatePage, userId}) {
 
         <h2 className='subheader'>{displayTrip?.name ?? "none selected"}</h2>
         <div style={{height:"2rem"}}></div>
+
+        {currentTripID && <Checklist tripId={currentTripID} />}
 
       {/* DISPLAY TRIPS IN CHRONOLOGICAL ORDER */}
       <div className = "trip-list">

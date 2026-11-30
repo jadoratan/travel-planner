@@ -206,6 +206,78 @@ app.post('/trips', async function(req, res) {
     }
 });
 
+/* CHECKLIST ROUTES */
+
+// gets trip's checklist items
+app.get('/trips/:tripId/checklist', async function(req, res) {
+    try {
+        const result = await pool.query(
+            'SELECT * FROM checklist_items WHERE trip_id = $1 ORDER BY id',
+            [req.params.tripId]
+        );
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+// adds an item to trip's checklist
+app.post('/trips/:tripId/checklist', async function(req, res) {
+    const { text } = req.body;
+
+    // sends back a 400 error so that empty items can't be added to the checklist
+    if (!text || text.trim() === '') {
+        return res.status(400).json({ error: 'Checklist item cannot be empty' });
+    }
+
+    try {
+        const result = await pool.query(
+            'INSERT INTO checklist_items (trip_id, text) VALUES ($1, $2) RETURNING *',
+            [req.params.tripId, text.trim()]
+        );
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+// checks or unchecks item
+app.put('/trips/:tripId/checklist/:id', async function(req, res) {
+    const { done } = req.body;
+    try {
+        const result = await pool.query(
+            'UPDATE checklist_items SET done = $1 WHERE id = $2 AND trip_id = $3 RETURNING *',
+            [done, req.params.id, req.params.tripId]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'Checklist item not found' });
+        }
+        res.json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
+// removes item from checklist
+app.delete('/trips/:tripId/checklist/:id', async function(req, res) {
+    try {
+        const result = await pool.query(
+            'DELETE FROM checklist_items WHERE id = $1 AND trip_id = $2',
+            [req.params.id, req.params.tripId]
+        );
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: 'Checklist item not found' });
+        }
+        res.status(204).end();
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Something went wrong' });
+    }
+});
+
 // gets all the logged-in user's trips
 app.get('/trips', async function(req, res) {
     const { user_id } = req.query;
