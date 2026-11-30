@@ -266,21 +266,19 @@ for (const [table, cols] of Object.entries(ENTRY_COLUMNS)) {
   });
 }
 
-//delete a single entry; table names can't be query parameters, so only these are allowed
+//delete a single entry; one route per table (like the edit routes above) so these paths
+//only match entry tables and can't swallow other DELETE routes such as /trips/:id
 const ENTRY_TABLES = ['transportation', 'accommodations', 'activities'];
 
-app.delete('/:type/:id', async function(req, res) {
-    const { type, id } = req.params;
-    if (!ENTRY_TABLES.includes(type)) {
-        return res.status(404).json({ error: 'Unknown entry type' });
-    }
+for (const table of ENTRY_TABLES) {
+  app.delete(`/${table}/:id`, async function(req, res) {
     try {
         // only delete the entry if its trip belongs to the logged-in user
         const result = await pool.query(
-            `DELETE FROM ${type} AS e
+            `DELETE FROM ${table} AS e
             USING trips AS t
             WHERE e.id = $1 AND e.trip_id = t.id AND t.user_id = $2`,
-            [id, req.userId]
+            [req.params.id, req.userId]
         );
         if (result.rowCount === 0) {
             return res.status(404).json({ error: 'Entry not found' });
@@ -290,7 +288,8 @@ app.delete('/:type/:id', async function(req, res) {
         console.error(err)
         res.status(500).json({ error: 'Something went wrong' });
     }
-});
+  });
+}
 
 /* CHECKLIST ROUTES */
 

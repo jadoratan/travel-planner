@@ -84,7 +84,7 @@ export default function Dashboard({ onLogout }) {
       path += `?search=${encodeURIComponent(submittedSearch.trim())}`;
     }
 
-    apiFetch('/trips')
+    apiFetch(path)
       .then((res) => {
         if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
         return res.json();
@@ -200,7 +200,7 @@ export default function Dashboard({ onLogout }) {
 
   // deletes entry on the server, then removes its card from the list
   async function deleteEntry(){
-    const res = await fetch(`http://localhost:3001/${deleting.table}/${deleting.entry.id}`, { method: 'DELETE' });
+    const res = await apiFetch(`/${deleting.table}/${deleting.entry.id}`, { method: 'DELETE' });
     if (!res.ok) { throw new Error(`Request failed with status ${res.status}`); }
 
     if (deleting.table === "transportation") { setTransportation(list => list.filter(e => e.id !== deleting.entry.id)); }
@@ -251,7 +251,7 @@ export default function Dashboard({ onLogout }) {
           title="Delete Trip?"
           message={`"${tripToDelete?.name}" and all of its transportation, accommodations, and activities will be permanently deleted.`}
         />
-        <button className = "logout-button" onClick={() => onLogout}>log out</button>
+        <button className = "logout-button" onClick={onLogout}>log out</button>
       </div>
 
       <div style={{height:"3rem"}}></div>
