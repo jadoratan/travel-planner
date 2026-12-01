@@ -25,9 +25,27 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: 'npm run dev', // Change to 'npm start' if using Create React App
-    url: 'http://localhost:5173/',
-    reuseExistingServer: true,
-  },
+
+  // Fail the build on CI if you accidentally left test.only in the source code
+  forbidOnly: !!process.env.CI,
+  // Retry on CI only
+  retries: process.env.CI ? 2 : 0,
+  // Opt out of parallel tests on CI if runner resources are tight
+  workers: process.env.CI ? 1 : undefined,
+
+  webServer: [
+    {
+      command: 'node index.js',
+      cwd: './server',
+      port: 3001,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120 * 1000,
+    },
+    {
+      command: 'npm run dev',
+      url: 'http://localhost:5173', // CHANGE THIS if npm run dev uses a different port (e.g., 3000)
+      reuseExistingServer: !process.env.CI,
+      timeout: 120 * 1000,
+    },
+  ],
 });

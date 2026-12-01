@@ -54,3 +54,38 @@ export async function openEditPopup(page, text) {
   await entryCard(page, text).getByRole('button', { name: 'Edit' }).click();
   await expect(openPopup(page).getByRole('heading', { name: 'Edit Entry' })).toBeVisible();
 }
+
+/**
+ * Check that each text in texts is present.
+ * @param {Page} page
+ * @param {Record<string, string>} texts exact title or description of the entered info
+ */
+
+export async function expectEntryShown(page, texts) {
+  for (const text of texts) {
+    await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
+  }
+}
+
+/**
+ * Check that each text in texts is not present.
+ * @param {Page} page
+ * @param {Record<string, string>} texts exact title or description of the entered info
+ */
+
+export async function expectEntryNotShown(page, texts) {
+  for (const text of texts) {
+    await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+  }
+}
+
+
+/**
+ * Check that each text in texts is not present.
+ * @param {Page} page
+ * @param {string} text exact title or description of the entered info
+ */
+export async function openDeletePopup(page, text) {
+      await entryCard(page, text).getByRole('button', { name: 'Delete' }).click();
+      await expect(openPopup(page).getByRole('heading', { name: 'Delete Entry?' })).toBeVisible();
+}
