@@ -7,7 +7,10 @@ import {
     expectManualEntryEnabled,
     expectManualEntryDisabled,
 } from './helpers/trips';
-import { fillManualEntry, openPopup, openEditPopup, entryCard } from './helpers/manualEntry';
+import { fillManualEntry, openPopup, openEditPopup, entryCard, expectEntryShown, expectEntryNotShown, openDeletePopup } from './helpers/manualEntry';
+import { addChecklistItem } from './helpers/checklist';
+import { searchTrips } from './helpers/search';
+
 
 //test if transport entry persists, modify, create, delete, new trip, create, navigate to old trip
 test('end-to-end 1', async ({ page }) => {
@@ -58,36 +61,6 @@ test('end-to-end 1', async ({ page }) => {
       cost: '0',
     },
     savedText: ['Build Sandcastles', 'at Beach'],
-  }
-
-  //helper fxns
-  async function expectEntryShown(page, savedText) {
-    for (const text of savedText) {
-      await expect(page.getByText(text, { exact: true })).toBeVisible();
-    }
-  }
-
-  async function expectEntryShown(page, texts) {
-  for (const text of texts) {
-    await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
-  }
-  }
-
-  async function expectEntryNotShown(page, texts) {
-    for (const text of texts) {
-      await expect(page.getByText(text, { exact: true })).toHaveCount(0);
-    }
-  }
-
-  async function openDeletePopup(page, text) {
-      await entryCard(page, text).getByRole('button', { name: 'Delete' }).click();
-      await expect(openPopup(page).getByRole('heading', { name: 'Delete Entry?' })).toBeVisible();
-  }
-
-  async function searchTrips(page, text) {
-    const searchBar = page.getByRole('textbox', { name: 'Search trips' });
-    await searchBar.fill(text);
-    await searchBar.press('Enter');
   }
 
   // signUp + logIn
@@ -211,30 +184,6 @@ test('end to end 2', async ({ page }) => {
     },
     savedText: ['Check In: Waikiki Resort', 'Check Out: Waikiki Resort'],
   }
-
-  //helper
-  // type item into checklist box and click add
-  async function addChecklistItem(page, text) {
-      await page.getByRole('textbox', { name: 'New checklist item' }).fill(text);
-      await page.getByRole('button', { name: 'add', exact: true }).click();
-  
-      // wait for the item to show up before adding the next one
-      if (text.trim() !== '') {
-          await expect(page.getByRole('checkbox', { name: text })).toBeVisible();
-      }
-  }
-
-  async function expectEntryShown(page, texts) {
-  for (const text of texts) {
-    await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
-  }
-  }
-
-  async function expectEntryNotShown(page, texts) {
-  for (const text of texts) {
-    await expect(page.getByText(text, { exact: true })).toHaveCount(0);
-  }
-}
   
 
   // signUp, log in
