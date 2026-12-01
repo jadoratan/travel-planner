@@ -9,7 +9,7 @@ import {
 } from './helpers/trips';
 import { fillManualEntry, openPopup, openEditPopup, entryCard } from './helpers/manualEntry';
 
-//signup, login, new trip, add transport, log out, log in, modify, create, delete, new trip, create, navigate to old trip
+//test if transport entry persists, modify, create, delete, new trip, create, navigate to old trip
 test('end-to-end 1', async ({ page }) => {
   const user = newUser({ firstName: 'Joe', lastName: 'Bruin', dob: '09/18/1919' });
   const transportEntry = {
@@ -174,4 +174,160 @@ test('end-to-end 1', async ({ page }) => {
   await expectCurrentTrip(page, 'Tokyo Spring Getaway');
 
   
+});
+
+//focuses on checklist feature, switching trips, and modifying trip entries
+test('end to end 2', async ({ page }) => {
+  const user = newUser({ firstName: 'Joe', lastName: 'Bruin', dob: '09/18/1919' });
+
+  const activityEntrySeattle = {
+    label: 'activity',
+    button: /activity/i,
+    values: {
+      name: 'Pike Place Market',
+      location: 'Seattle',
+      date: '2027-04-05',
+      start_time: '08:00',
+      end_time: '11:00',
+      cost: '0',
+    },
+    savedText: ['Pike Place Market', 'at Seattle'],
+    edits: { name: 'Space Needle'},
+    editedText: ['Space Needle', 'at Seattle'],
+  }
+
+   const accommodationEntryHI = {
+    label: 'accommodations',
+    button: /accommodations/i,
+    values: {
+      name: 'Waikiki Resort',
+      street_address: '2460 Koa Ave, Honolulu, HI 96815',
+      city: 'Honolulu',
+      country: 'USA',
+      check_in: '2027-04-02',
+      check_out: '2027-04-08',
+      cost: '1000.00',
+      confirmation: 'A9DK32',
+    },
+    savedText: ['Check In: Waikiki Resort', 'Check Out: Waikiki Resort'],
+  }
+
+  //helper
+  // type item into checklist box and click add
+  async function addChecklistItem(page, text) {
+      await page.getByRole('textbox', { name: 'New checklist item' }).fill(text);
+      await page.getByRole('button', { name: 'add', exact: true }).click();
+  
+      // wait for the item to show up before adding the next one
+      if (text.trim() !== '') {
+          await expect(page.getByRole('checkbox', { name: text })).toBeVisible();
+      }
+  }
+
+  async function expectEntryShown(page, texts) {
+  for (const text of texts) {
+    await expect(page.getByText(text, { exact: true }).first()).toBeVisible();
+  }
+  }
+
+  async function expectEntryNotShown(page, texts) {
+  for (const text of texts) {
+    await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+  }
+}
+  
+
+  // signUp, log in
+  await signUp(page, user);
+  await logIn(page, user);
+
+
+  //create trip 1
+  await createTrip(page, {
+        name: 'Seattle Sightseeing',
+        destination: 'Seattle, WA',
+        startDate: '2027-04-02',
+        endDate: '2027-04-10',
+  });
+  await expect(tripButton(page, 'Seattle Sightseeing')).toBeVisible();
+  await expectManualEntryEnabled(page);
+
+  //create trip 2
+  await createTrip(page, {
+        name: 'Hawaii Trip',
+        destination: 'Honolulu, HI',
+        startDate: '2027-06-02',
+        endDate: '2027-06-10',
+  });
+  await expect(tripButton(page, 'Hawaii Trip')).toBeVisible();
+  await expectManualEntryEnabled(page);
+
+  //checklist item in trip 2
+
+    //create item + check off 
+
+    await addChecklistItem(page, 'book flight tickets');
+    await expect(page.getByRole('checkbox', { name: 'book flight tickets' })).toBeVisible();
+    const checkboxFlight = page.getByRole('checkbox', { name: 'book flight tickets' });
+    await checkboxFlight.click();
+    await expect(checkboxFlight).toBeChecked();
+
+    //create item
+    await addChecklistItem(page, 'find hotel');
+    await expect(page.getByRole('checkbox', { name: 'find hotel' })).toBeVisible();
+
+    //create item + delete it
+    await addChecklistItem(page, 'go sailing');
+    await expect(page.getByRole('checkbox', { name: 'go sailing' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete go sailing' }).click();
+    await expect(page.getByRole('checkbox', { name: 'go sailing' })).toHaveCount(0);
+
+
+  //switch to trip 1
+  await tripButton(page, 'Seattle Sightseeing').click();
+
+  //create an activity
+  await page.getByRole('button', { name: activityEntrySeattle.button }).click();
+  await fillManualEntry(page, activityEntrySeattle.values);
+  
+  await expect(openPopup(page)).toBeHidden();
+  await expectEntryShown(page, activityEntrySeattle.savedText);
+
+  //modify it - SOMETHING IS WRONG HERE
+  await openEditPopup(page, activityEntrySeattle.savedText[0]);
+  await fillManualEntry(page, activityEntrySeattle.edits);
+  await expect(openPopup(page)).toBeHidden();
+  await expectEntryShown(page, activityEntrySeattle.editedText);
+  await expect(page.getByText(activityEntrySeattle.savedText[0], { exact: true })).toHaveCount(0);
+
+  //switch to trip 2
+  await tripButton(page, 'Hawaii Trip').click();
+  
+  //create an accomodation
+  await page.getByRole('button', { name: accommodationEntryHI.button }).click();
+  await fillManualEntry(page, accommodationEntryHI.values);
+  
+  await expect(openPopup(page)).toBeHidden();
+  await expectEntryShown(page, accommodationEntryHI.savedText);
+
+  //check off 1 item
+  const checkboxHotel = page.getByRole('checkbox', { name: 'find hotel' });
+  await checkboxHotel.click();
+  await expect(checkboxHotel).toBeChecked();
+
+  //log out
+  await logOut(page);
+
+  //log in
+  await logIn(page, user);
+
+  //check Hawaii checklist
+  await tripButton(page, 'Hawaii Trip').click();
+  await expect(checkboxHotel).toBeChecked();
+  await expect(checkboxFlight).toBeChecked();
+
+  //check Hawaii entry
+  await expectEntryShown(page, accommodationEntryHI.savedText);
+
+
 });
