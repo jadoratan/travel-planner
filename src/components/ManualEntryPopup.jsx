@@ -32,11 +32,11 @@ export default function ManualEntryPopup({
 
   }, [isOpen]); //useEffect() runs when isOpen changes
 
-    const handleSubmit = async (e) => {
-        e.preventDefault(); //prevents the whole app from reloading on submit
+    const handleSubmit = async (event) => {
+        event.preventDefault(); //prevents the whole app from reloading on submit
 
-        const form = e.currentTarget;
-        const values = Object.fromEntries(new FormData(e.currentTarget).entries());
+        const form = event.currentTarget;
+        const values = Object.fromEntries(new FormData(event.currentTarget).entries());
         setError('');
 
         try {
