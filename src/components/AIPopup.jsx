@@ -117,7 +117,6 @@ export default function AIPopup({
       <h2 id = "popup-title" className = "popup-title">Chat with Your Personal Travel Agent for Suggestions</h2>
       <form ref={formRef} className = "popup-form" onSubmit={handleSubmit}>
 
-        <input name = "trip" placeholder="your trip destination..." aria-label="Trip destination"/>
         <input ref={messageRef} name = "message" placeholder="your question here..." aria-label="Your question"/>
 
         <div aria-live="polite">
