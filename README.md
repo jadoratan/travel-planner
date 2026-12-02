@@ -1,5 +1,5 @@
 # Travel Planner
-Travel Planner helps make planning your next trip simple and convenient! Organize transportation, accommodations, and activities arrangements into a neatly compiled itinerary, add task reminders to a checklist, and ask an AI personal travel agent for suggestions.
+Travel Planner helps make planning your next trip simple and convenient! Organize transportation, accommodations, and activities arrangements into a neatly compiled itinerary; add task reminders to a checklist; and ask an AI personal travel agent for suggestions.
 
 Created in UCLA CS 35L, Fall 2026.
 
