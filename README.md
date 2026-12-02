@@ -140,3 +140,18 @@ npm run dev
 
 <br>
 To begin using the app, sign up for an account, log in, and create your first trip. Happy planning!
+<br>
+<br>
+
+# UML Diagrams
+## Sequence Diagram
+<img width="1376" height="768" alt="Sequence Diagram of Creating a New Trip for Travel Planner CS35L Project" src="https://github.com/user-attachments/assets/25cad89b-701b-4629-aa30-f8fa30aebd56" />
+
+
+
+
+## Component Diagram
+<img width="1376" height="768" alt="Component Diagram of Web App, Server, Claude API, and Database Components for Travel Planner CS35L Project" src="https://github.com/user-attachments/assets/3a0309c5-bb85-4d51-b41f-861cba296581" />
+
+
+
