@@ -143,9 +143,9 @@ To begin using the app, sign up for an account, log in, and create your first tr
 
 # UML Diagrams
 ## Sequence Diagram
-<img width="449" height="311" alt="image" src="https://github.com/user-attachments/assets/f699fada-daa3-4ef2-9479-b374b9c817a5" />
+<img width="449" height="311" alt="Sequence Diagram of Creating a New Trip for Travel Planner CS35L Project" src="https://github.com/user-attachments/assets/f699fada-daa3-4ef2-9479-b374b9c817a5" />
 
 
 ## Component Diagram
-<img width="457" height="130" alt="image" src="https://github.com/user-attachments/assets/f3ffc1b7-b13e-4b21-a57e-40a1427bf136" />
+<img width="1376" height="768" alt="Component Diagram of Web App, Server, Claude API, and Database Components for Travel Planner CS35L Project" src="https://github.com/user-attachments/assets/e069ab5c-b95c-4138-b8af-6daad0cc568e" />
 
