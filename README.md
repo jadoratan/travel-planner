@@ -140,3 +140,12 @@ npm run dev
 
 <br>
 To begin using the app, sign up for an account, log in, and create your first trip. Happy planning!
+
+# UML Diagrams
+## Sequence Diagram
+<img width="449" height="311" alt="image" src="https://github.com/user-attachments/assets/f699fada-daa3-4ef2-9479-b374b9c817a5" />
+
+
+## Component Diagram
+<img width="457" height="130" alt="image" src="https://github.com/user-attachments/assets/f3ffc1b7-b13e-4b21-a57e-40a1427bf136" />
+
