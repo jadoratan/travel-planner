@@ -140,6 +140,8 @@ npm run dev
 
 <br>
 To begin using the app, sign up for an account, log in, and create your first trip. Happy planning!
+<br>
+<br>
 
 # UML Diagrams
 ## Sequence Diagram
