@@ -97,8 +97,9 @@ import jwt from 'jsonwebtoken';
 import { pool } from './db.js';
 
 export function requireAuth(req, res, next) {
+  const headerBeginner = 'Bearer ';
   const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = header.startsWith(headerBeginner) ? header.slice(headerBeginner.length) : null;
   if (!token) {
     return res.status(401).json({ error: 'Not logged in' });
   }
