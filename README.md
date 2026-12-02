@@ -1,16 +1,142 @@
-# React + Vite
+# Travel Planner
+Travel Planner helps make planning your next trip simple and convenient! Organize transportation, accommodations, and activities arrangements into a neatly compiled itinerary, add task reminders to a checklist, and ask an AI personal travel agent for suggestions.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Created in UCLA CS 35L, Fall 2026.
 
-Currently, two official plugins are available:
+**Contributors:**
+- Anshika Chimbili
+- Aansh Singh
+- Audrey Doratan
+- Brandon Hu
+- Jessica Yep
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-## React Compiler
+# Prerequisites
+- Git
+- Docker Desktop
+- Node.js LTS
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+# Initial cloning of repository
+Clone this repository onto your local machine and open the directory. In terminal, run the following commands:
+```
+# Cloning the repository
+git clone https://github.com/jadoratan/travel-planner
 
-## Expanding the ESLint configuration
+# Opening the directory
+cd travel-planner
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The following terminal commands should be run from within the `travel-planner` directory.
+
+
+# Installing Docker
+Install Docker Desktop from the [Docker site](https://docs.docker.com/get-docker/desktop/).
+
+
+# Setting up the Postgres database with Docker
+Ensure Docker Desktop is running on your local machine.
+
+To create the Postgres container, run the following command:
+```
+docker compose up -d
+```
+
+
+# Installing Node.js and npm (Node Package Manager)
+Visit the [Node.js Download Page](https://nodejs.org/en/download) and download the LTS installer for your operating system. Open the downloaded file and go through the setup wizard.
+
+To verify that Node.js and npm (which comes with Node.js by default) were successfully installed, run the following commands:
+```
+node -v
+npm -v
+```
+These commands should show the versions of Node.js and npm, respectively.
+
+
+# Environment variables
+In `travel-planner/server`, create `.env`:
+```
+cd server
+touch .env
+```
+
+In a text editor of your choice, open `.env`.
+
+## Using an Anthropic API key
+Our app uses Anthropic's Claude as the model for the Personal Travel Agent feature.
+
+After obtaining your own Anthropic API key, paste the following line into `.env`, replacing the placeholder with your key.
+```
+ANTHROPIC_API_KEY=<your_anthropic_api_key>
+```
+
+## LLM test stub
+If you are unable to obtain an Anthropic API key, set `LLM_STUB` to `true` to view the Personal Travel Agent feature with a pre-set mock response.
+
+Otherwise, set `LLM_STUB` to `false`.
+
+## Creating a JSON Web Token secret
+Generate a random string:
+```
+openssl rand -hex 32
+```
+
+Paste the following line into `.env`, replacing the placeholder with your random string. This acts as your secret for JSON Web Tokens.
+```
+JWT_SECRET=<random_string>
+```
+
+## Example .env
+```
+ANTHROPIC_API_KEY=<your_anthropic_api_key>
+LLM_STUB=false
+JWT_SECRET=<random_string>
+```
+
+
+# Running the app locally
+## Live preview with Vite
+Return to the root of the `travel-planner` directory, if you are not already there:
+```
+cd ..
+```
+
+Install the necessary dependencies for the project (listed in `package.json`):
+```
+npm install
+```
+
+Begin locally hosting the app:
+```
+npm run dev
+```
+
+The output will look like the following:
+> travel-planner@0.0.0 dev<br>
+> vite<br>
+>
+> 4:29:33 PM [vite] (client) Re-optimizing dependencies because vite config has changed<br>
+>
+>  VITE v8.3.5  ready in 291 ms<br>
+>
+>  ➜  Local:   http://localhost:5173/<br>
+>  ➜  Network: use --host to expose<br>
+>  ➜  press h + enter to show help<br>
+
+
+In a new browser tab, copy and paste the local URL (beginning with localhost).
+
+## Starting the server
+In a new terminal window, navigate to `travel-planner/server`:
+```
+cd server
+```
+
+Install the necessary dependencies and start the server.
+```
+npm install
+npm run dev
+```
+
+<br>
+To begin using the app, sign up for an account, log in, and create your first trip. Happy planning!
