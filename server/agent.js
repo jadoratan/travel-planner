@@ -9,7 +9,10 @@ resolves to { kind, summary, items, follow_ups } or throws if the agent can't be
 retry/fallback logic and the LLM_STUB mode are private to this file, so swapping the agent only changes this file.
 The code inside was moved from index.js unchanged; only the /chat handler's logic was reshaped into getAgentReply.
 
-[reflection]:
+[reflection]: I realized that the code for the Agent that was previously in index.js was pretty independent, and the design choice of which AI agent could very easily 
+have been hid from the frontend that displays it by moving it into its own file. I looked through this implementation, and it just moves the code out
+of that file and a new function that was needed to get the agent reply from this file was created, which was essentially the minimum changes needed for information hiding of 
+the agent from the frontend so I am satisfied. 
 */
 
 import 'dotenv/config';
@@ -33,7 +36,9 @@ the reply is validated on the server, retried once if it doesn't parse or valida
 { kind: "answer", summary: <raw model text> }. The client only ever receives the parsed object.
 The system prompt below is the updated version from the ticket.
 
-[reflection]:
+[reflection]: I wanted to force the AI agent to response in a certain way so then the frontend could easily parse through the response in order to
+make it more readable, like forcing it that if its making a list then it should have categories and the kind should be suggestions, which means that the frontend
+the frontend can adapt based off just the JSON formatted output, it never sees the raw agent output. 
 */
 
 /* [GENAI USE]: updated travel agent prompt from the ticket (kind selection + field guidance replace the plain-text formatting rules) */
