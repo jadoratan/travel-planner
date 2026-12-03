@@ -386,18 +386,33 @@ a normal join would hide trips that don't have any activities or hotels yet.
 
 
 // creates a new trip
+// every new trip's checklist starts with these items, so the user can check off their bookings
+const DEFAULT_CHECKLIST_ITEMS = ['Book flight', 'Book hotel'];
+
 app.post('/trips', async function(req, res) {
     const user_id = req.userId;
     const { name, destination, start_date, end_date } = req.body;
+    // the trip and its default checklist items are saved in one transaction,
+    // so a trip is never created without them
+    const client = await pool.connect();
     try {
-        const result = await pool.query(
+        await client.query('BEGIN');
+        const result = await client.query(
             'INSERT INTO trips (user_id, name, destination, start_date, end_date) VALUES ($1, $2, $3, $4, $5) RETURNING *',
             [user_id, name, destination || null, start_date || null, end_date || null]
         );
-        res.status(201).json(result.rows[0]);
+        const trip = result.rows[0];
+        for (const text of DEFAULT_CHECKLIST_ITEMS) {
+            await client.query('INSERT INTO checklist_items (trip_id, text) VALUES ($1, $2)', [trip.id, text]);
+        }
+        await client.query('COMMIT');
+        res.status(201).json(trip);
     } catch (err) {
+        await client.query('ROLLBACK');
         console.error(err);
         res.status(500).json({ error: 'Something went wrong' });
+    } finally {
+        client.release();
     }
 });
 
