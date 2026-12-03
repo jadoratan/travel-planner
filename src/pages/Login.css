@@ -236,6 +236,17 @@ body {
 }
 
 /* subtle valid/invalid hint under a field (same size as field labels) */
+/* confirmation shown after logging out */
+.login-panel .login-notice {
+  margin: 12px 0 0;
+  padding: 8px 16px;
+  font-weight: 700;
+  color: var(--wf-teal);
+  background: #fff;
+  border: 2px solid var(--wf-sage);
+  border-radius: 999px;
+}
+
 .login-panel .field-hint {
   margin: -14px 0 0;
   font-size: 0.875rem;

@@ -9,19 +9,29 @@ export default function App(){
         getToken() ? "dashboard" : "login"
     );
     
+    // shown on the login page right after logging out
+    const [logoutMessage, setLogoutMessage] = useState('');
+
     function handleLogin(token) {
         setToken(token);
     }
 
     function handleLogout() {
         clearToken();
+        setLogoutMessage('You have been logged out.');
         setCurrentPage("login");
+    }
+
+    // moving to another page (signing up, or logging back in) clears the logout message
+    function navigatePage(page) {
+        setLogoutMessage('');
+        setCurrentPage(page);
     }
 
     return(
         <>
             {(currentPage === "login") &&
-                <Login navigatePage={setCurrentPage} onLogin={handleLogin} />
+                <Login navigatePage={navigatePage} onLogin={handleLogin} notice={logoutMessage} />
             }
 
             {(currentPage === "dashboard") &&
@@ -29,7 +39,7 @@ export default function App(){
             }
 
             {(currentPage === "signup") &&
-                <Signup navigatePage={setCurrentPage} />
+                <Signup navigatePage={navigatePage} />
             }
         </>
     );
