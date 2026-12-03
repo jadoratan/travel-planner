@@ -3,7 +3,18 @@ import './Login.css';
 
 import TextField from '../components/TextField';
 
-export default function Login({ navigatePage, onLogin }) {
+// [GenAI Use] Prompt: "can you create a confirmation message when you log out"
+// [GenAI Use] LLM Response Start:
+// Logging out now shows "You have been logged out." on the login page. App.jsx keeps the
+// message in state: handleLogout sets it, and a small navigatePage wrapper clears it when
+// the user moves to another page (signing up or logging back in). Login.jsx receives it as
+// the `notice` prop and shows it under the heading with role="status", styled by a new
+// .login-notice rule in Login.css. It is hidden if a login error is showing, so the page
+// never shows two messages at once.
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection:
+// TODO (Brandon): write your reflection here.
+export default function Login({ navigatePage, onLogin, notice }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -69,6 +80,7 @@ export default function Login({ navigatePage, onLogin }) {
     <section className = "login-panel">
       <h1>Welcome!</h1>
       <p>Log in here</p>
+      {notice && !message && <p className="login-notice" role="status">{notice}</p>}
       <form style={{ padding: '20px' }} onSubmit={handleSubmit} className = "login-form">
         <TextField
           fieldName="username"
