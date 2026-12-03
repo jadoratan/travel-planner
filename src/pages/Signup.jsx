@@ -11,6 +11,7 @@ export default function Signup({navigatePage}) {
     const [dob, setDOB] = useState('');
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [message, setMessage] = useState(''); // error shown when the account can't be created
 
     const [validFields, setValidFields] = useState({
         firstName: false,
@@ -49,6 +50,7 @@ export default function Signup({navigatePage}) {
 
     const handleUsernameChange = (event) => {
         setUsername(event.target.value);
+        setMessage(''); // a new username gets a fresh try, so clear the old error
         setValidFields((prev) => ({...prev, username: regexRules.username.test(event.target.value)}));
     };
 
@@ -77,9 +79,14 @@ export default function Signup({navigatePage}) {
 
             if (res.ok) {
                 navigatePage("login")
+            } else if (res.status === 409) {
+                setMessage(data.error); // the username is already taken
+            } else {
+                setMessage('Could not create the account. Please try again.');
             }
         } catch (err) {
-            setMessage('error');
+            console.error(err);
+            setMessage('Could not reach the server. Please try again.');
         }
     };
 
@@ -146,6 +153,8 @@ export default function Signup({navigatePage}) {
         >
             Sign up
         </button>
+
+        {message && <p className="login-error" role="alert">{message}</p>}
         </form>
 
         <button 

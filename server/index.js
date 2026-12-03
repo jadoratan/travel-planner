@@ -29,6 +29,10 @@ app.post('/signup', async function(req, res) {
         );
         res.status(201).json({ id: result.rows[0].id })
     } catch (err) {
+        // Postgres error 23505 = unique violation, i.e. the username is already taken
+        if (err.code === '23505') {
+            return res.status(409).json({ error: 'An account with that username already exists.' });
+        }
         console.error(err)
         res.status(500).json({ error: 'Something went wrong '});
     }

@@ -17,8 +17,25 @@ test('repeat signup fails', async ({ page }) => {
   // first signup succeeds and lands on the LOGIN page
   await signUp(page, user);
 
-  // second signup with the same username stays on the SIGN UP page
+  // second signup with the same username stays on the SIGN UP page and says why
   await openSignUpPage(page);
   await submitSignUpForm(page, user);
   await expect(page.getByRole('heading', { name: 'SIGN UP PAGE' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('An account with that username already exists.');
+});
+
+//after the "already exists" error, picking a different username works
+test('signup succeeds after changing a taken username', async ({ page }) => {
+  const user = newUser({ firstName: 'Woodstock', lastName: 'Bird', dob: '04/04/1967' });
+  await signUp(page, user);
+
+  await openSignUpPage(page);
+  await submitSignUpForm(page, user);
+  await expect(page.getByRole('alert')).toBeVisible();
+
+  // editing the username clears the error, and the new name is accepted
+  await page.getByPlaceholder('enter username').fill(newUser().username);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: /sign up/i }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible();
 });
