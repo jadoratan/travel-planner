@@ -83,6 +83,16 @@ app.post('/chat', async (req, res) => {
 
 /* MANUAL ENTRY ROUTES */
 
+/* [GENAI USE]:
+Prompt: I had initially created distinct POST request routes for the three manual entry categories, but I noticed there was a lot
+of code duplication, so I asked AI to help me refactor it into the version shown below. This helped with GET and PUT requests later
+on, as the logic itself for those requests is the same across all three categories.
+Reflection: I was unaware that one could use a for loop to condense similar requests into fewer lines of code. I like that
+this reduces code duplication and makes it easier to modify code for a type of request because only one route needs to be modified.
+I used a similar concept later on for deleting entries, although it had to be in a separate loop from the POST, GET, and PUT
+requests because it deletes entire entries rather than writing to them (the latter requires knowledge of the column names).
+*/
+
 // creates a manual entry for a category
 const ENTRY_COLUMNS = {
   transportation: ['type','depart_location','arrive_location','depart_date','depart_time','arrive_date','arrive_time','cost','confirmation'],

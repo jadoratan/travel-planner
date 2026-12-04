@@ -16,10 +16,22 @@ CREATE TABLE IF NOT EXISTS trips (
     end_date    DATE
 );
 
+/* [GenAI Use]:
+Prompt: I used AI to clarify whether or not we could structure the database so that trips are related to the users
+who created them, and manual entries (transportation, accommodations, and activities) are related to the trips
+that they were created for.
+
+// [GenAI Use] LLM Response Start
 -- Entry tables: each row belongs to one trip (trip_id), and each trip belongs
 -- to one user (trips.user_id). Columns mirror the manual entry forms in
 -- src/pages/Dashboard.jsx. Dates and times are stored separately as the local
 -- time at that place, which is how travelers read itineraries.
+// [GenAI Use] LLM Response End
+
+// [GenAI Use] Reflection: This matches what I had initially thought, that our relational database would be able to store
+the relations between the different tables. I didn't know that this was done by assigning users and trips unique IDs (keys) that
+also became columns in foreign tables, but this makes logical sense for how queries would work.
+*/
 
 CREATE TABLE IF NOT EXISTS transportation (
     id              SERIAL PRIMARY KEY,
@@ -85,6 +97,12 @@ CREATE TABLE IF NOT EXISTS checklist_items (
     text    TEXT NOT NULL,
     done    BOOLEAN NOT NULL DEFAULT false
 );
+
+/* [GENAI USE]: when I was creating GET requests, AI created the following indices for me.
+I didn't know that Postgres doesn't index foreign keys automatically, so I think it's useful
+to have these for the different datatables because we use GET requests lookup all entries in a table
+quite often in our code
+*/
 
 -- Postgres doesn't index foreign keys automatically; these make
 -- "all trips for a user" and "all entries for a trip" lookups fast.
