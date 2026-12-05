@@ -1,3 +1,13 @@
+/* [GENAI USE]
+[prompt]: I came up with test cases based on what I already tested by hand and asked
+Claude to help format them into Playwright tests using our team's helper functions. I also asked it to see if there were any edge cases that I missed and if there were, to fill them in for me. 
+
+[response]: Claude formatted my test cases into Playwright tests using getByRole, fill,
+and expect. It also suggested extra edge cases like adding an empty checklist item.
+
+[reflection]: Claude made testing a lot easier by formatting the tests for me. I also thought the edge cases that it made were super helpful because it covered a lot of things that I didn’t think about while I was creating these tests. I felt a lot more confident about my code after it created these edge cases and it even led to some errors that I had to debug, that I probably wouldn’t have noticed with the test cases that I had written myself.
+*/
+
 import { test, expect } from '@playwright/test';
 import { signUpAndLogIn, logIn, logOut } from './helpers/auth';
 import { createTrip, tripButton, expectCurrentTrip } from './helpers/trips';

@@ -263,6 +263,14 @@ export default function Dashboard({ onLogout }) {
         {/* ADDING TRIP INFO ACTIVATION BAR */}
         <div className = "action-bar">
         <button name="transportation" className = "action-button" disabled={!currentTripID} onClick={() => setTransportationPopupOpen(true)}>Transportation</button>
+        {/* [GENAI USE]
+[prompt]: My search test kept failing and the failure snapshot showed new entries showing up
+twice on the dashboard and I wasn’t sure why this was happening, so I asked Claude.
+
+[response]: Claude explained that the entry was getting added to the list twice. The first time was when ti was saved and the second time was when the list reloaded. It suggested checking if an entry with the same id is already in the list before adding it with .find. 
+
+[reflection]: I wouldn’t have noticed this bug until I saw it in the failure snapshot. Using .find ended up being really helpful because it looked through the list  for an entry with the same id, and if it finds one it keeps the list the same instead of adding it again. Since every entry has its own id from the database, this was an easy way to make sure each one only shows up once. Claude was really helpful in helping me debug because I definitely wouldn’t have known how to fix this bug myself. 
+*/}
         {/* don’t add new entry if it's already on the list, so it doesn't show up twice */}
         <ManualEntryPopup
           isOpen={transportationPopupOpen}
