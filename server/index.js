@@ -26,6 +26,23 @@ app.post('/signup', async function(req, res) {
         );
         res.status(201).json({ id: result.rows[0].id })
     } catch (err) {
+        /* [GENAI USE]
+        [prompt]: The signup code was working, but when testing and someone tried signing up
+        with a username that was already taken, it returned a generic 500 error so the user
+        doesn't know what happened. I asked Claude to teach me how to implement it so it
+        sends back a clear "username already exists" message instead
+
+        [response]: Claude explained that Postgres errors come with a code that servers can
+        read through err.code. It helped explain that duplicate signups makes the insert
+        fail with code 23505, the code for breaking a unique rule. And it explained that I
+        should check for code in the catch block and return 409 with the message "An account
+        with that username already exists"
+
+        [reflection]: Before this, I didn't know that Postgres attached a specific code to
+        every error. I thought I would have to run a separate query to check if the username
+        existed already. But Claude's approach makes it simpler because the unique rule
+        already does the check so the server's job is to just react when the insert fails.
+        */
         // Postgres error 23505 = unique violation, i.e. the username is already taken
         if (err.code === '23505') {
             return res.status(409).json({ error: 'An account with that username already exists.' });
