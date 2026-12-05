@@ -236,6 +236,17 @@ body {
 }
 
 /* subtle valid/invalid hint under a field (same size as field labels) */
+/* [GENAI USE]
+[prompt]: I asked Claude to design a confirmation message for when you log out.
+
+[response]: For the code it added a .login-notice rule that shows the message in a rounded
+bubble using existing colors that my team already made so it matches the login page.
+
+[reflection]: I liked how Claude automatically knew to use the color variables already in
+the file to match the login page and made the box green-toned, the opposite of the red login
+error. I think this helps the user be able to tell apart the confirmation message from the
+error message really easily.
+*/
 /* confirmation shown after logging out */
 .login-panel .login-notice {
   margin: 12px 0 0;

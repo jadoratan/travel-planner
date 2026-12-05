@@ -304,6 +304,28 @@ that are already in this file. It also gave box-sizing so the input doesn't stic
   box-shadow: 0 2px 10px rgba(47, 85, 82, 0.12), inset 4px 0 0 var(--wf-teal);
 }
 
+/* [GENAI USE]
+[prompt]: I asked Claude to make a "x" button for deleting trips and for it to only appear
+when you hover over a already made trip bubble on the side bar. Then in a second prompt I
+asked it to make the bubble take up all the space on the sidebar before you hover over it so
+the "x" button isn't always there for the user to accidentally press.
+
+[response]: Claude gave me .trip-sidebar-row and .trip-sidebar-delete styles. It made the
+"x" button have a width of 0 and opacity of 0 until the row is hovered so it can't be seen
+which I think is really smart, and made it grow to 32px when hovered which slides the trip
+button over. The row is a flexbox and the trip button has flex: 1. A transition animates the
+change on screen. It also shows the "x" button on keyboard focus with :focus-within and
+always shows it on touchscreen with a hover: none.
+
+[reflection]: For this it took me two prompts to get what I wanted. The first prompt made
+the "x" button appear on hover but it didn't have the animation and still took up space next
+to the trip. So in the next prompt I asked again for the bubble to fill the sidebar and
+slide over. I was really satisfied with how Claude did the animation. It was exactly how I
+wanted it. However I was surprised that it decided to implement ways to delete trips taking
+into account that some users might not have mouses and only use keyboards or are on a touch
+screen device like an Iphone. I didn't prompt anything for this to be made so it really
+surprised me when I reviewed the finished code.
+*/
 /* each row holds the trip button and its delete button side by side */
 .trip-sidebar-row {
   display: flex;

@@ -213,6 +213,20 @@ was helpful in informing the layout for the manual entry popup form.
   border-color: var(--wf-teal);
 }
 
+/* [GENAI USE]
+[prompt]: I asked Claude to design a popup for when you delete a trip it shows up to ask the
+user to confirm first before they delete it.
+
+[response]: For the response it added new rules to this existing stylesheet, with
+.popup-message for the confirmation text and .popup-button--danger with a hover rule to make
+the Delete button dark purple. The popup box, title, buttons and error text, already uses
+the classes that were already there, so ConfirmPopup matches the manual entry popup.
+
+[reflection]: I liked how Claude made new rules for the existing popup stylesheet instead of
+making a new file just for the delete confirmation. It ended up matching the manual entry
+popup without much extra CSS code. Claude also reused the color variables we already had so
+I did not have to prompt it for any specific colors.
+*/
 /* delete confirmation (ConfirmPopup) */
 .popup .popup-message {
   margin: 0 0 24px;

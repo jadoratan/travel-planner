@@ -422,6 +422,22 @@ it easy for the user to understand the trip data.
   border-color: var(--wf-plum);
 }
 
+/* [GENAI USE]
+[prompt]: I asked Claude to make it so when you put your cursor over the delete button it
+highlights the button red to let the user know once they click they will begin the delete
+process for entries.
+
+[response]: Claude changed the hover rule for the Delete button in each entry to a red
+background and border, and added border-color to the transition so the change looks smooth
+when you hover over it. It selects the button with "button + button", meaning a button that
+comes right after another button.
+
+[reflection]: I like how Claude only needed one prompt to succeed with implementing this, I
+didn't think it would pick out the Delete button using "button + button". I ran a test on
+the website to check that it only turned the Delete button red and not the Edit button. The
+downsides of this design choice in the code is that if we change the order of the buttons in
+the future then the wrong one would turn red.
+*/
 .trip-item .trip-event button + button:hover {
   color: var(--wf-blush);
   background: var(--wf-error, #a3341f); /* red on hover to signal a destructive action */
